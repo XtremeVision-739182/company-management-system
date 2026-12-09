@@ -115,16 +115,18 @@ function translatePage(){
  });
 }
 function dashboard(){let s=D.invoices.reduce((a,x)=>a+x.total,0),e=D.expenses.reduce((a,x)=>a+x.amount,0);content.innerHTML=`<div class="grid">${stat("🧾","الفواتير",D.invoices.length)}${stat("💰","المبيعات",money(s))}${stat("👷","الموظفون",D.employees.length)}${stat("💸","المصروفات",money(e))}</div><div class="grid2"><div class="card"><h3>إجراءات سريعة</h3><button class="btn p" onclick="invoiceForm()">Create فاتورة</button> <button class="btn ok" onclick="employeeForm()">إضافة موظف</button></div><div class="card"><h3>صافي الربح التقديري</h3><div class="num">${money(s-e)}</div></div></div><div class="card"><h3>Recent الفواتير</h3>${invoiceTable(D.invoices.slice(-5).reverse())}</div>`}function stat(i,l,n){return `<div class="card"><div>${i}</div><div class="num">${n}</div><div class="muted">${l}</div></div>`}
-function invoiceTable(a){if(!a.length)return"<p class='muted'>لا توجد بيانات</p>";return`<table class=table><tr><th>رقم الفاتورة</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th><th></th></tr>${a.map(x=>`<tr><td>${x.no}</td><td>${esc(x.client)}</td><td>${x.date}</td><td>${money(x.total)}</td><td><span class="badge ${x.status=="paid"?"paid":"unpaid"}">${x.status=="paid"?"مدفوعة":"غير مدفوعة"}</span></td><td><button class="btn o" onclick="printInv('${x.id}')">طباعة</button> <button class="btn d" onclick="del('invoices','${x.id}')">حذف</button></td></tr>`).join("")}</table>`}
+function invoiceTable(a){if(!a.length)return"<p class='muted'>لا توجد بيانات</p>";return`<table class=table><tr><th>رقم الفاتورة</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th><th></th></tr>${a.map(x=>`<tr><td>${x.no}</td><td>${esc(x.client)}</td><td>${x.date}</td><td>${money(x.total)}</td><td><span class="badge ${x.status=="paid"?"paid":"unpaid"}">${x.status=="paid"?"مدفوعة":"غير مدفوعة"}</span></td><td><button class="btn o" onclick="printInv('${x.id}')">طباعة</button> <button class="btn p" onclick="invoiceForm('${x.id}')">تعديل</button> <button class="btn d" onclick="del('invoices','${x.id}')">حذف</button></td></tr>`).join("")}</table>`}
 function invoices(){content.innerHTML=`<div class=card><button class="btn p" onclick="invoiceForm()">＋ فاتورة جديدة</button><div style="overflow:auto;margin-top:15px">${invoiceTable(D.invoices.slice().reverse())}</div></div>`}
-function invoiceForm(){
-box.innerHTML=`<h2>🧾 فاتورة جديدة</h2>
+function invoiceForm(editId=null){
+window.editingInvoiceId=editId;
+let old=editId?D.invoices.find(x=>String(x.id)===String(editId)):null;
+box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جديدة"}</h2>
 <form onsubmit="addفاتورة(event)">
 <div class=form>
-<div class=field><label>العميل الاسم</label><input id=fc required></div>
-<div class=field><label>العميل الهاتف</label><input id=fphone type=tel></div>
-<div class=field><label>العميل العنوان</label><input id=faddr></div>
-<div class=field><label>التاريخ</label><input id=fd type=date value="${new Date().toISOString().slice(0,10)}"></div>
+<div class=field><label>العميل الاسم</label><input id=fc required value="${esc(old?.client||"")}"></div>
+<div class=field><label>العميل الهاتف</label><input id=fphone type=tel value="${esc(old?.phone||"")}"></div>
+<div class=field><label>العميل العنوان</label><input id=faddr value="${esc(old?.address||"")}"></div>
+<div class=field><label>التاريخ</label><input id=fd type=date value="${old?.date||new Date().toISOString().slice(0,10)}"></div>
 </div>
 
 <h3 style="margin:18px 0 8px">المنتجات / الخدمات</h3>
@@ -132,7 +134,7 @@ box.innerHTML=`<h2>🧾 فاتورة جديدة</h2>
 <button type="button" class="btn o" onclick="addInvoiceItem()">＋ إضافة منتج آخر</button>
 
 <div class=form style="margin-top:12px">
-<div class=field><label>الضريبة %</label><input id=ft type=number value="${D.settings.tax}" min=0></div>
+<div class=field><label>الضريبة %</label><input id=ft type=number value="${old?((old.tax/(old.subtotal||1))*100):D.settings.tax}" min=0></div>
 <div class=field><label>طريقة الدفع</label><select id=fpm>
 <option value="نقدًا">نقدًا</option>
 <option value="تحويل InstaPay">تحويل InstaPay</option>
@@ -141,26 +143,27 @@ box.innerHTML=`<h2>🧾 فاتورة جديدة</h2>
 <option value="VISA">VISA</option>
 </select></div>
 <div class=field><label>Payment الحالة</label><select id=fs>
-<option value=paid>مدفوعة</option><option value=unpaid>غير مدفوعة</option>
+<option value=paid ${old?.status==="paid"?"selected":""}>مدفوعة</option><option value=unpaid ${old?.status==="unpaid"?"selected":""}>غير مدفوعة</option>
 </select></div>
 <div class=field><label>نوع الفاتورة</label><select id=installmentEnabled onchange="toggleInstallments()">
-<option value="no">دفع كامل</option>
-<option value="yes">تقسيط</option>
+<option value="no" ${!old?.installment?"selected":""}>دفع كامل</option>
+<option value="yes" ${old?.installment?"selected":""}>تقسيط</option>
 </select></div>
 <div id="installmentFields" class="full" style="display:none">
 <div class="form">
-<div class=field><label>عدد الأقساط</label><input id=installmentCount type=number min=2 value=3></div>
-<div class=field><label>الدفعة المقدمة</label><input id=downPayment type=number min=0 step=.01 value=0></div>
-<div class=field><label>الفترة بين الأقساط (بالأيام)</label><input id=installmentDays type=number min=1 value=30></div>
+<div class=field><label>عدد الأقساط</label><input id=installmentCount type=number min=2 value="${old?.installmentCount||3}"></div>
+<div class=field><label>الدفعة المقدمة</label><input id=downPayment type=number min=0 step=.01 value="${old?.downPayment||0}"></div>
+<div class=field><label>الفترة بين الأقساط (بالأيام)</label><input id=installmentDays type=number min=1 value="${old?.installmentDays||30}"></div>
 </div>
 </div>
 </div>
 <div id="invoicePreview" class="card" style="margin-top:12px"></div>
-<br><button class="btn p">حفظ الفاتورة</button>
+<br><button class="btn p">${old?"حفظ التعديلات":"حفظ الفاتورة"}</button>
 <button type=button class="btn o" onclick=closeM()>إلغاء</button>
 </form>`;
 openM();
-addInvoiceItem();
+if(old){old.items.forEach(item=>{addInvoiceItem();let el=document.querySelector(".invoice-item:last-child");el.querySelector(".item-desc").value=item.desc;el.querySelector(".item-qty").value=item.qty;el.querySelector(".item-price").value=item.price;});document.getElementById("installmentEnabled").value=old.installment?"yes":"no";toggleInstallments();fpm.value=old.paymentMethod||"نقدًا";updateInvoicePreview();}
+else addInvoiceItem();
 }
 
 function addInvoiceItem(){
@@ -248,9 +251,9 @@ paid:false
 }
 }
 
-D.invoices.push({
-id:Date.now(),
-no:"INV-"+String(D.invoices.length+1).padStart(5,"0"),
+let invoiceData={
+id:window.editingInvoiceId||Date.now(),
+no:window.editingInvoiceId?(D.invoices.find(x=>String(x.id)===String(window.editingInvoiceId))?.no||"INV-"+String(D.invoices.length).padStart(5,"0")):"INV-"+String(D.invoices.length+1).padStart(5,"0"),
 client:fc.value,
 phone:fphone.value,
 address:faddr.value,
@@ -271,16 +274,20 @@ installmentCount:count,
 installmentDays:days,
 installmentAmount:per,
 installments:installments
-});
+};
+if(window.editingInvoiceId){let idx=D.invoices.findIndex(x=>String(x.id)===String(window.editingInvoiceId));if(idx>=0)D.invoices[idx]=invoiceData;}
+else D.invoices.push(invoiceData);
+window.editingInvoiceId=null;
 save();closeM();draw();
+if(window.invoiceF1Print){window.invoiceF1Print=false;printInv(invoiceData.id);setTimeout(()=>document.getElementById("invoicePrintBtn")?.focus(),80);}
 }
-function employees(){content.innerHTML=`<div class=card><button class="btn p" onclick="employeeForm()">＋ إضافة موظف</button><table class=table><tr><th>الاسم</th><th>الوظيفة</th><th>الهاتف</th><th>الراتب</th><th></th></tr>${D.employees.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.job)}</td><td>${esc(x.phone)}</td><td>${money(x.salary)}</td><td><button class="btn d" onclick="del('employees',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
-function employeeForm(){box.innerHTML=`<h2>👷 إضافة موظف</h2><form onsubmit="addEmployee(event)"><div class=form><div class=field><label>الاسم</label><input id=en required></div><div class=field><label>الوظيفة</label><input id=ej required></div><div class=field><label>الهاتف</label><input id=ep></div><div class=field><label>الراتب</label><input id=es type=number></div><div class=field><label>أيام الحضور</label><input id=ea type=number value=0></div><div class=field><label>ملاحظات</label><input id=eno></div></div><br><button class="btn p">حفظ</button></form>`;openM()}
-function addEmployee(e){e.preventDefault();D.employees.push({id:Date.now(),name:en.value,job:ej.value,phone:ep.value,salary:+es.value||0,attendance:+ea.value||0,note:eno.value});save();closeM();draw()}
-function clients(){content.innerHTML=`<div class=card><button class="btn p" onclick="clientForm()">＋ إضافة عميل</button><table class=table><tr><th>الاسم</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>العنوان</th><th></th></tr>${D.clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.email)}</td><td>${esc(x.address)}</td><td><button class="btn d" onclick="del('clients',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
-function clientForm(){box.innerHTML=`<h2>👥 إضافة عميل</h2><form onsubmit="addClient(event)"><div class=form><div class=field><label>الاسم</label><input id=cn required></div><div class=field><label>الهاتف</label><input id=cp></div><div class=field><label>البريد الإلكتروني</label><input id=ce></div><div class=field><label>العنوان</label><input id=ca></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addClient(e){e.preventDefault();D.clients.push({id:Date.now(),name:cn.value,phone:cp.value,email:ce.value,address:ca.value});save();closeM();draw()}
-function expenses(){content.innerHTML=`<div class=card><button class="btn p" onclick="expenseForm()">＋ إضافة مصروف</button><table class=table><tr><th>الوصف</th><th>الفئة</th><th>التاريخ</th><th>المبلغ</th><th></th></tr>${D.expenses.map(x=>`<tr><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${x.date}</td><td>${money(x.amount)}</td><td><button class="btn d" onclick="del('expenses',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
-function expenseForm(){box.innerHTML=`<h2>💸 إضافة مصروف</h2><form onsubmit="addExpense(event)"><div class=form><div class=field><label>الوصف</label><input id=xd required></div><div class=field><label>الفئة</label><input id=xc></div><div class=field><label>التاريخ</label><input id=xdate type=date value="${new Date().toISOString().slice(0,10)}"></div><div class=field><label>المبلغ</label><input id=xa type=number min=0 step=.01 required></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addExpense(e){e.preventDefault();D.expenses.push({id:Date.now(),desc:xd.value,cat:xc.value,date:xdate.value,amount:+xa.value});save();closeM();draw()}
+function employees(){content.innerHTML=`<div class=card><button class="btn p" onclick="employeeForm()">＋ إضافة موظف</button><table class=table><tr><th>الاسم</th><th>الوظيفة</th><th>الهاتف</th><th>الراتب</th><th></th></tr>${D.employees.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.job)}</td><td>${esc(x.phone)}</td><td>${money(x.salary)}</td><td><button class="btn p" onclick="employeeForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('employees',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
+function employeeForm(editId=null){let old=editId?D.employees.find(x=>x.id==editId):null;box.innerHTML=`<h2>👷 ${old?"تعديل موظف":"إضافة موظف"}</h2><form onsubmit="addEmployee(event,${editId||"null"})"><div class=form><div class=field><label>الاسم</label><input id=en required value="${esc(old?.name||"")}"></div><div class=field><label>الوظيفة</label><input id=ej required value="${esc(old?.job||"")}"></div><div class=field><label>الهاتف</label><input id=ep value="${esc(old?.phone||"")}"></div><div class=field><label>الراتب</label><input id=es type=number value="${old?.salary||0}"></div><div class=field><label>أيام الحضور</label><input id=ea type=number value="${old?.attendance||0}"></div><div class=field><label>ملاحظات</label><input id=eno value="${esc(old?.note||"")}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}
+function addEmployee(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),name:en.value,job:ej.value,phone:ep.value,salary:+es.value||0,attendance:+ea.value||0,note:eno.value};if(editId){let i=D.employees.findIndex(x=>x.id==editId);if(i>=0)D.employees[i]=data}else D.employees.push(data);save();closeM();draw()}
+function clients(){content.innerHTML=`<div class=card><button class="btn p" onclick="clientForm()">＋ إضافة عميل</button><table class=table><tr><th>الاسم</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>العنوان</th><th></th></tr>${D.clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.email)}</td><td>${esc(x.address)}</td><td><button class="btn p" onclick="clientForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('clients',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
+function clientForm(editId=null){let old=editId?D.clients.find(x=>x.id==editId):null;box.innerHTML=`<h2>👥 ${old?"تعديل عميل":"إضافة عميل"}</h2><form onsubmit="addClient(event,${editId||"null"})"><div class=form><div class=field><label>الاسم</label><input id=cn required value="${esc(old?.name||"")}"></div><div class=field><label>الهاتف</label><input id=cp value="${esc(old?.phone||"")}"></div><div class=field><label>البريد الإلكتروني</label><input id=ce value="${esc(old?.email||"")}"></div><div class=field><label>العنوان</label><input id=ca value="${esc(old?.address||"")}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addClient(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),name:cn.value,phone:cp.value,email:ce.value,address:ca.value};if(editId){let i=D.clients.findIndex(x=>x.id==editId);if(i>=0)D.clients[i]=data}else D.clients.push(data);save();closeM();draw()}
+function expenses(){content.innerHTML=`<div class=card><button class="btn p" onclick="expenseForm()">＋ إضافة مصروف</button><table class=table><tr><th>الوصف</th><th>الفئة</th><th>التاريخ</th><th>المبلغ</th><th></th></tr>${D.expenses.map(x=>`<tr><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${x.date}</td><td>${money(x.amount)}</td><td><button class="btn p" onclick="expenseForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('expenses',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
+function expenseForm(editId=null){let old=editId?D.expenses.find(x=>x.id==editId):null;box.innerHTML=`<h2>💸 ${old?"تعديل مصروف":"إضافة مصروف"}</h2><form onsubmit="addExpense(event,${editId||"null"})"><div class=form><div class=field><label>الوصف</label><input id=xd required value="${esc(old?.desc||"")}"></div><div class=field><label>الفئة</label><input id=xc value="${esc(old?.cat||"")}"></div><div class=field><label>التاريخ</label><input id=xdate type=date value="${old?.date||new Date().toISOString().slice(0,10)}"></div><div class=field><label>المبلغ</label><input id=xa type=number min=0 step=.01 required value="${old?.amount||""}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addExpense(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),desc:xd.value,cat:xc.value,date:xdate.value,amount:+xa.value};if(editId){let i=D.expenses.findIndex(x=>x.id==editId);if(i>=0)D.expenses[i]=data}else D.expenses.push(data);save();closeM();draw()}
 function reports(){let s=D.invoices.reduce((a,x)=>a+x.total,0),e=D.expenses.reduce((a,x)=>a+x.amount,0),p=D.invoices.filter(x=>x.status=="paid").reduce((a,x)=>a+x.total,0);content.innerHTML=`<div class=grid>${stat("💰","المبيعات",money(s))}${stat("✅","المبالغ المحصلة",money(p))}${stat("💸","المصروفات",money(e))}${stat("📌","الالصافي",money(p-e))}</div><div class=card><button class="btn p" onclick=print()>🖨️ طباعة Report</button></div>`}
 function settings(){content.innerHTML=`<div class=grid2><div class=card><h3>⚙️ تخصيص النظام</h3><form onsubmit="saveSet(event)"><div class=form><div class=field><label>Company الاسم</label><input id=sn value="${esc(D.company.name)}"></div><div class=field><label>الهاتف</label><input id=sp value="${esc(D.company.phone)}"></div><div class=field><label>البريد الإلكتروني</label><input id=se value="${esc(D.company.email)}"></div><div class=field><label>العنوان</label><input id=sa value="${esc(D.company.address)}"></div><div class=field><label>صورة الشركة / الشعار</label><input id=slogo type=file accept="image/*" onchange="previewLogo(event)"></div><div class="field full"><div id="logoPreview" style="margin-top:5px">${D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:160px;max-height:90px;border:1px solid var(--border);border-radius:10px;padding:6px">`:"<span class=muted>لم يتم اختيار صورة</span>"}</div></div><div class=field><label>العملة</label><input id=sc value="${esc(D.settings.currency)}"></div><div class=field><label>الضريبة %</label><input id=st type=number value="${D.settings.tax}"></div><div class=field><label>اللغة</label><select id=sl><option value=ar ${D.settings.lang=="ar"?"selected":""}>العربية — العربية</option><option value=en ${D.settings.lang=="en"?"selected":""}>English — الإنجليزية</option><option value=fr ${D.settings.lang=="fr"?"selected":""}>Français — الفرنسية</option><option value=fa ${D.settings.lang=="fa"?"selected":""}>فارسی — الفارسية</option><option value=zh ${D.settings.lang=="zh"?"selected":""}>中文 — الصينية</option><option value=hi ${D.settings.lang=="hi"?"selected":""}>हिन्दी — الهندية</option></select></div><div class=field><label>لون النظام</label><input id=co type=color value="${D.settings.color}"></div></div><br><button class="btn p">حفظ</button></form></div><div class=card><h3>💾 النسخ الاحتياطي</h3><button class="btn p" onclick=backup()>تصدير البيانات</button><label class="btn o">استيراد<input type=file accept=.json onchange=restore(event) hidden></label><hr><button class="btn d" onclick=resetAll()>حذف All Data</button></div></div>`}
 function previewLogo(e){let f=e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){alert("اختر صورة فقط");return}let r=new FileReader();r.onload=()=>{document.getElementById("logoPreview").innerHTML=`<img src="${r.result}" alt="Company Logo" style="max-width:160px;max-height:90px;border:1px solid var(--border);border-radius:10px;padding:6px">`};r.readAsDataURL(f)}
@@ -317,7 +324,13 @@ ${D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-wid
 <h2>الإجمالي: ${money(x.total)}</h2>
 <p>طريقة الدفع: ${esc(x.paymentMethod||"")}</p>
 ${installmentHtml}
-</div><br><button class="btn p" onclick=print()>طباعة</button>`;
+</div><br><button id="invoicePrintBtn" class="btn p" onclick=print() autofocus>طباعة</button>`;
 openM();
 }
+document.addEventListener("keydown",e=>{
+if(e.key==="F1"){
+const form=document.querySelector("#modal.show form[onsubmit*=addفاتورة]");
+if(form){e.preventDefault();window.invoiceF1Print=true;form.requestSubmit();}
+}
+});
 modal.onclick=e=>{if(e.target===modal)closeM()};draw();
