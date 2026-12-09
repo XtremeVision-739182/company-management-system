@@ -1,0 +1,16 @@
+{
+  "name": "Company Management System",
+  "short_name": "Company System",
+  "description": "Company management dashboard",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1729",
+  "theme_color": "#0f1729",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

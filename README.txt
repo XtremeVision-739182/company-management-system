@@ -1,0 +1,46 @@
+COMPANY MANAGEMENT SYSTEM — WEBSITE PACKAGE
+=============================================
+
+FILES
+-----
+index.html       Main website page
+style.css        Website styles extracted from your original HTML
+script.js        Website JavaScript extracted from your original HTML
+assets/          Favicon and space for images
+manifest.json    Basic installable-web-app metadata
+robots.txt       Search engine crawling rules
+sitemap.xml      Sitemap TEMPLATE (replace YOUR-DOMAIN.com)
+404.html         Not-found page
+.nojekyll        Helps deployments on GitHub Pages
+
+PUBLISHING
+----------
+1. Upload the CONTENTS of this folder to the public web root of your hosting
+   (often named public_html, www, or htdocs).
+2. Make sure index.html is directly inside that public web root.
+3. Open your hosting's domain in a browser and test all pages and buttons.
+4. After connecting your real domain, replace YOUR-DOMAIN.com in sitemap.xml.
+5. Update the Sitemap line in robots.txt with your real sitemap URL.
+6. Add the sitemap to Google Search Console if you want Google to discover it.
+
+IMPORTANT DATA LIMITATION
+-------------------------
+The original application stores its data in browser localStorage under the key
+"pm". This means data is stored separately in each browser/device and is not
+automatically shared between employees, branches, or users. Clearing browser
+data can also remove that browser's saved records.
+
+Public hosting alone does NOT provide:
+- a shared central database;
+- user accounts and secure login;
+- roles and permissions;
+- multi-branch live synchronization;
+- server-side backups.
+
+Those require a backend/API, database, authentication, and security rules.
+Do not store sensitive customer or company records in this static-only version
+as though it were a secure multi-user system.
+
+The original application UI and core client-side code have been preserved.
+No domain, hosting account, or backend credentials were provided, so this
+package is prepared for upload but is not itself published on the internet.

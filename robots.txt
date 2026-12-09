@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+# Add your real sitemap URL after choosing your domain:
+# Sitemap: https://YOUR-DOMAIN.com/sitemap.xml
