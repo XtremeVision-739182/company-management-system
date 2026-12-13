@@ -1,7 +1,7 @@
-const def={company:{name:"",phone:"",email:"",address:"",logo:""},employees:[],clients:[],inventory:[],invoices:[],expenses:[],settings:{lang:"ar",color:"#2563eb",currency:"",tax:0}};let D=load(),page="dash";
+const def={company:{name:"",phone:"",email:"",address:"",logo:""},employees:[],clients:[],invoices:[],expenses:[],settings:{lang:"ar",color:"#2563eb",currency:"",tax:0}};let D=load(),page="dash";
 function load(){try{return {...def,...JSON.parse(localStorage.getItem("pm")||"{}")}}catch(e){return structuredClone(def)}}function save(){localStorage.setItem("pm",JSON.stringify(D));}
 function money(x){return Number(x||0).toLocaleString(D.settings.lang=="en"?"en-EG":"ar-EG",{minimumFractionDigits:2})+" "+D.settings.currency}function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function go(p){page=p;draw()}function draw(){document.documentElement.lang=D.settings.lang;document.documentElement.dir=D.settings.lang=="ar"?"rtl":"ltr";document.documentElement.style.setProperty("--p",D.settings.color);let t={dash:"لوحة التحكم",inv:"الفواتير",emp:"الموظفون",cli:"العملاء",stock:"المخزن",exp:"المصروفات",rep:"التقارير",set:"الإعدادات"};title.textContent=t[page];document.getElementById("companyLogo").innerHTML=D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:120px;max-height:70px;border-radius:10px;background:white;padding:5px">`:"";document.body.setAttribute("data-print-title",t[page]);nav.innerHTML=[["dash","📊 لوحة التحكم"],["inv","🧾 الفواتير"],["emp","👷 الموظفون"],["cli","👥 العملاء"],["stock","📦 المخزن"],["exp","💸 المصروفات"],["rep","📈 التقارير"],["set","⚙️ الإعدادات"]].map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({dash:dashboard,inv:invoices,emp:employees,cli:clients,exp:expenses,rep:reports,set:settings}[page])();translatePage()}
+function go(p){page=p;draw()}function draw(){document.documentElement.lang=D.settings.lang;document.documentElement.dir=D.settings.lang=="ar"?"rtl":"ltr";document.documentElement.style.setProperty("--p",D.settings.color);let t={dash:"لوحة التحكم",inv:"الفواتير",emp:"الموظفون",cli:"العملاء",exp:"المصروفات",rep:"التقارير",set:"الإعدادات"};title.textContent=t[page];document.getElementById("companyLogo").innerHTML=D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:120px;max-height:70px;border-radius:10px;background:white;padding:5px">`:"";document.body.setAttribute("data-print-title",t[page]);nav.innerHTML=[["dash","📊 لوحة التحكم"],["inv","🧾 الفواتير"],["emp","👷 الموظفون"],["cli","👥 العملاء"],["exp","💸 المصروفات"],["rep","📈 التقارير"],["set","⚙️ الإعدادات"]].map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({dash:dashboard,inv:invoices,emp:employees,cli:clients,exp:expenses,rep:reports,set:settings}[page])();translatePage()}
 
 const translations={
 en:{
@@ -130,7 +130,7 @@ box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جدي
 </div>
 
 <div class="form" style="margin-top:12px">
-<div class=field><label>طريقة استلام البضاعة</label><select id="deliveryMode" onchange="toggleDeliveryFields()"><option value="فوري" ${old?.deliveryMode==="فوري"?"selected":""}>استلام البضاعة حالاً</option><option value="توصيل" ${old?.deliveryMode==="توصيل"?"selected":""}>Delivery - توصيل</option></select></div><div id="deliveryFields" class=field style="display:none"><label>منطقة التوصيل (مصر)</label><select id="deliveryArea" onchange="updateDeliveryFee()">${deliveryAreas.map(a=>`<option value="${a.name}" data-fee="${a.fee}" ${old?.deliveryArea===a.name?"selected":""}>${a.name} — ${a.fee} جنيه</option>`).join("")}</select><label>رسوم التوصيل (جنيه)</label><input id="deliveryFee" type=number min=0 step=.01 value="${old?.deliveryFee||0}" oninput="updateInvoicePreview()"></div>
+<div class=field><label>طريقة استلام البضاعة</label><select id="deliveryMode"><option value="فوري" ${old?.deliveryMode==="فوري"?"selected":""}>فوري - استلام حالاً</option><option value="توصيل" ${old?.deliveryMode==="توصيل"?"selected":""}>Delivery - توصيل</option></select></div>
 </div>
 <h3 style="margin:18px 0 8px">المنتجات / الخدمات</h3>
 <div id="invoiceItems"></div>
@@ -165,24 +165,22 @@ box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جدي
 <button type=button class="btn o" onclick=closeM()>إلغاء</button>
 </form>`;
 openM();
-if(old){old.items.forEach(item=>{addInvoiceItem();let el=document.querySelector(".invoice-item:last-child");el.querySelector(".item-desc").value=item.desc;el.querySelector(".item-qty").value=item.qty;el.querySelector(".item-price").value=item.price;el.querySelector(".item-code").value=item.code||"";});document.getElementById("installmentEnabled").value=old.installment?"yes":"no";toggleInstallments();fpm.value=old.paymentMethod||"نقدًا";document.getElementById("deliveryMode").value=old.deliveryMode||"فوري";toggleDeliveryFields();updateInvoicePreview();}
-else {addInvoiceItem();toggleDeliveryFields();}
+if(old){old.items.forEach(item=>{addInvoiceItem();let el=document.querySelector(".invoice-item:last-child");el.querySelector(".item-desc").value=item.desc;el.querySelector(".item-qty").value=item.qty;el.querySelector(".item-price").value=item.price;});document.getElementById("installmentEnabled").value=old.installment?"yes":"no";toggleInstallments();fpm.value=old.paymentMethod||"نقدًا";updateInvoicePreview();}
+else addInvoiceItem();
 }
 
 function fillInvoiceClient(){
 let name=document.getElementById("fc")?.value.trim();
-let c=D.clients.find(x=>x.name.trim().toLowerCase()===name.toLowerCase());
+let c=D.clients.find(x=>x.name===name);
 if(c){fphone.value=c.phone||"";faddr.value=c.address||"";}
 }
-function toggleDeliveryFields(){let on=deliveryMode.value==="توصيل";deliveryFields.style.display=on?"block":"none";if(on)updateDeliveryFee();updateInvoicePreview()}
-function updateDeliveryFee(){let opt=deliveryArea?.selectedOptions[0];if(opt&&deliveryFee)deliveryFee.value=opt.dataset.fee||0;updateInvoicePreview()}
 function addInvoiceItem(){
 let wrap=document.getElementById("invoiceItems");
 let id=Date.now()+Math.floor(Math.random()*10000);
 wrap.insertAdjacentHTML("beforeend",`
 <div class="invoice-item card" data-item="${id}" style="margin-bottom:8px;padding:12px">
 <div class=form>
-<div class=field><label>كود المنتج من المخزن</label><input class="item-code" list="stockCodes" placeholder="اكتب كود المنتج" oninput="fillStockItem(this)"><datalist id="stockCodes">${D.inventory.map(p=>`<option value="${esc(p.code)}">${esc(p.name)} — ${esc(p.size||"")}</option>`).join("")}</datalist></div><div class=field><label>الخدمة / المنتج</label><input class="item-desc" required oninput="updateInvoicePreview()"></div>
+<div class=field><label>الخدمة / المنتج</label><input class="item-desc" required oninput="updateInvoicePreview()"></div>
 <div class=field><label>الكمية</label><input class="item-qty" type=number value=1 min=1 step=1 oninput="updateInvoicePreview()"></div>
 <div class=field><label>السعر</label><input class="item-price" type=number min=0 step=.01 required oninput="updateInvoicePreview()"></div>
 <div class=field style="display:flex;align-items:end">
@@ -201,7 +199,6 @@ updateInvoicePreview();
 
 function getInvoiceItems(){
 return [...document.querySelectorAll(".invoice-item")].map(el=>({
-code:el.querySelector(".item-code").value.trim(),
 desc:el.querySelector(".item-desc").value.trim(),
 qty:+el.querySelector(".item-qty").value||0,
 price:+el.querySelector(".item-price").value||0
@@ -212,8 +209,7 @@ function updateInvoicePreview(){
 let items=getInvoiceItems();
 let sub=items.reduce((a,x)=>a+x.qty*x.price,0);
 let tax=sub*(+(document.getElementById("ft")?.value)||0)/100;
-let delivery=deliveryMode?.value==="توصيل"?(+deliveryFee?.value||0):0;
-let total=sub+tax+delivery;
+let total=sub+tax;
 let installment = document.getElementById("installmentEnabled")?.value==="yes";
 let down=+(document.getElementById("downPayment")?.value)||0;
 let count=Math.max(2,+(document.getElementById("installmentCount")?.value)||2);
@@ -225,7 +221,6 @@ preview.innerHTML=`<strong>ملخص الفاتورة</strong>
 <div style="margin-top:8px">عدد المنتجات: ${items.length}</div>
 <div>الإجمالي قبل الضريبة: ${money(sub)}</div>
 <div>الضريبة: ${money(tax)}</div>
-${delivery?`<div>رسوم التوصيل: ${money(delivery)}</div>`:""}
 <div style="font-size:18px;font-weight:bold;margin-top:5px">الإجمالي النهائي: ${money(total)}</div>
 ${installment?`<div style="margin-top:8px">الدفعة المقدمة: ${money(down)}</div>
 <div>المتبقي: ${money(remaining)}</div>
@@ -240,8 +235,7 @@ if(!items.length){alert("أضف منتجًا واحدًا على الأقل");re
 
 let sub=items.reduce((a,x)=>a+x.qty*x.price,0);
 let tax=sub*(+ft.value||0)/100;
-let delivery=deliveryMode.value==="توصيل"?(+deliveryFee.value||0):0;
-let total=sub+tax+delivery;
+let total=sub+tax;
 let isInstallment=installmentEnabled.value==="yes";
 let down=isInstallment ? Math.min(Math.max(0,+downPayment.value||0),total) : total;
 let count=isInstallment ? Math.max(2,+installmentCount.value||2) : 1;
@@ -268,10 +262,9 @@ paid:false
 let invoiceData={
 id:window.editingInvoiceId||Date.now(),
 no:window.editingInvoiceId?(D.invoices.find(x=>String(x.id)===String(window.editingInvoiceId))?.no||"INV-"+String(D.invoices.length).padStart(5,"0")):"INV-"+String(D.invoices.length+1).padStart(5,"0"),
-client:fc.value.trim(),
+client:fc.value,
 phone:fphone.value,
 address:faddr.value,
-deliveryMode:deliveryMode.value,deliveryArea:deliveryMode.value==="توصيل"?deliveryArea.value:"",deliveryFee:delivery,
 date:fd.value,
 items:items,
 desc:items.map(x=>x.desc).join("، "),
@@ -290,9 +283,6 @@ installmentDays:days,
 installmentAmount:per,
 installments:installments
 };
-let savedClient=D.clients.find(x=>x.name.trim().toLowerCase()===invoiceData.client.toLowerCase());
-if(savedClient){savedClient.phone=invoiceData.phone;savedClient.address=invoiceData.address;}
-else if(invoiceData.client){D.clients.push({id:Date.now()+1,name:invoiceData.client,phone:invoiceData.phone,email:"",address:invoiceData.address,note:"تمت الإضافة تلقائيًا من الفاتورة"});}
 if(window.editingInvoiceId){let idx=D.invoices.findIndex(x=>String(x.id)===String(window.editingInvoiceId));if(idx>=0)D.invoices[idx]=invoiceData;}
 else D.invoices.push(invoiceData);
 window.editingInvoiceId=null;
@@ -304,11 +294,6 @@ function employeeForm(editId=null){let old=editId?D.employees.find(x=>x.id==edit
 function addEmployee(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),name:en.value,job:ej.value,phone:ep.value,salary:+es.value||0,attendance:+ea.value||0,note:eno.value};if(editId){let i=D.employees.findIndex(x=>x.id==editId);if(i>=0)D.employees[i]=data}else D.employees.push(data);save();closeM();draw()}
 function clients(){content.innerHTML=`<div class=card><button class="btn p" onclick="clientForm()">＋ إضافة عميل</button><table class=table><tr><th>الاسم</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>العنوان</th><th></th></tr>${D.clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.email)}</td><td>${esc(x.address)}</td><td><button class="btn p" onclick="clientForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('clients',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
 function clientForm(editId=null){let old=editId?D.clients.find(x=>x.id==editId):null;box.innerHTML=`<h2>👥 ${old?"تعديل عميل":"إضافة عميل"}</h2><form onsubmit="addClient(event,${editId||"null"})"><div class=form><div class=field><label>الاسم</label><input id=cn required value="${esc(old?.name||"")}"></div><div class=field><label>الهاتف</label><input id=cp value="${esc(old?.phone||"")}"></div><div class=field><label>البريد الإلكتروني</label><input id=ce value="${esc(old?.email||"")}"></div><div class=field><label>العنوان</label><input id=ca value="${esc(old?.address||"")}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addClient(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),name:cn.value,phone:cp.value,email:ce.value,address:ca.value};if(editId){let i=D.clients.findIndex(x=>x.id==editId);if(i>=0)D.clients[i]=data}else D.clients.push(data);save();closeM();draw()}
-const deliveryAreas=[{name:"القاهرة",fee:60},{name:"الجيزة",fee:60},{name:"القليوبية",fee:70},{name:"الإسكندرية",fee:85},{name:"البحيرة",fee:95},{name:"كفر الشيخ",fee:100},{name:"الغربية",fee:90},{name:"المنوفية",fee:85},{name:"الدقهلية",fee:95},{name:"دمياط",fee:100},{name:"الشرقية",fee:85},{name:"الإسماعيلية",fee:95},{name:"بورسعيد",fee:100},{name:"السويس",fee:90},{name:"شمال سيناء",fee:150},{name:"جنوب سيناء",fee:180},{name:"بني سويف",fee:100},{name:"الفيوم",fee:100},{name:"المنيا",fee:120},{name:"أسيوط",fee:130},{name:"سوهاج",fee:140},{name:"قنا",fee:150},{name:"الأقصر",fee:160},{name:"أسوان",fee:180},{name:"الوادي الجديد",fee:190},{name:"مطروح",fee:160},{name:"البحر الأحمر",fee:180}];
-function inventory(){content.innerHTML=`<div class=card><button class="btn p" onclick="stockForm()">＋ إضافة منتج للمخزن</button><table class=table><tr><th>كود المنتج</th><th>اسم المنتج</th><th>المقاس / التفاصيل</th><th>السعر</th><th>الكمية</th><th></th></tr>${D.inventory.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.size)}</td><td>${money(x.price)}</td><td>${x.qty}</td><td><button class="btn p" onclick="stockForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('inventory',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
-function stockForm(editId=null){let old=editId?D.inventory.find(x=>x.id==editId):null;box.innerHTML=`<h2>📦 ${old?"تعديل منتج":"إضافة منتج للمخزن"}</h2><form onsubmit="saveStock(event,${editId||"null"})"><div class=form><div class=field><label>كود المنتج (أدخله بنفسك)</label><input id=stockCode required value="${esc(old?.code||"")}"></div><div class=field><label>اسم المنتج</label><input id=stockName required value="${esc(old?.name||"")}"></div><div class=field><label>المقاس / التفاصيل</label><input id=stockSize value="${esc(old?.size||"")}"></div><div class=field><label>السعر</label><input id=stockPrice type=number min=0 step=.01 value="${old?.price||0}"></div><div class=field><label>الكمية بالمخزن</label><input id=stockQty type=number min=0 step=1 value="${old?.qty||0}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}
-function saveStock(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),code:stockCode.value.trim(),name:stockName.value.trim(),size:stockSize.value,price:+stockPrice.value||0,qty:+stockQty.value||0};if(D.inventory.some(x=>x.code.toLowerCase()===data.code.toLowerCase()&&x.id!=data.id)){alert("كود المنتج موجود بالفعل");return;}if(editId){let i=D.inventory.findIndex(x=>x.id==editId);if(i>=0)D.inventory[i]=data}else D.inventory.push(data);save();closeM();draw()}
-function fillStockItem(input){let p=D.inventory.find(x=>x.code.toLowerCase()===input.value.trim().toLowerCase());if(!p)return;let el=input.closest(".invoice-item");el.querySelector(".item-desc").value=p.name+(p.size?" - "+p.size:"");el.querySelector(".item-price").value=p.price;updateInvoicePreview()}
 function expenses(){content.innerHTML=`<div class=card><button class="btn p" onclick="expenseForm()">＋ إضافة مصروف</button><table class=table><tr><th>الوصف</th><th>الفئة</th><th>التاريخ</th><th>المبلغ</th><th></th></tr>${D.expenses.map(x=>`<tr><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${x.date}</td><td>${money(x.amount)}</td><td><button class="btn p" onclick="expenseForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('expenses',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
 function expenseForm(editId=null){let old=editId?D.expenses.find(x=>x.id==editId):null;box.innerHTML=`<h2>💸 ${old?"تعديل مصروف":"إضافة مصروف"}</h2><form onsubmit="addExpense(event,${editId||"null"})"><div class=form><div class=field><label>الوصف</label><input id=xd required value="${esc(old?.desc||"")}"></div><div class=field><label>الفئة</label><input id=xc value="${esc(old?.cat||"")}"></div><div class=field><label>التاريخ</label><input id=xdate type=date value="${old?.date||new Date().toISOString().slice(0,10)}"></div><div class=field><label>المبلغ</label><input id=xa type=number min=0 step=.01 required value="${old?.amount||""}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addExpense(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),desc:xd.value,cat:xc.value,date:xdate.value,amount:+xa.value};if(editId){let i=D.expenses.findIndex(x=>x.id==editId);if(i>=0)D.expenses[i]=data}else D.expenses.push(data);save();closeM();draw()}
 function reports(){let s=D.invoices.reduce((a,x)=>a+x.total,0),e=D.expenses.reduce((a,x)=>a+x.amount,0),p=D.invoices.filter(x=>x.status=="paid").reduce((a,x)=>a+x.total,0);content.innerHTML=`<div class=grid>${stat("💰","المبيعات",money(s))}${stat("✅","المبالغ المحصلة",money(p))}${stat("💸","المصروفات",money(e))}${stat("📌","الالصافي",money(p-e))}</div><div class=card><button class="btn p" onclick=print()>🖨️ طباعة Report</button></div>`}
@@ -323,7 +308,7 @@ function printInv(i){
 let x=D.invoices.find(a=>a.id==i);
 let items=x.items || [{desc:x.desc,qty:x.qty,price:x.price}];
 let rows=items.map(it=>`<tr>
-<td>${esc(it.code||"")} — ${esc(it.desc)}</td><td>${it.qty}</td><td>${money(it.price)}</td><td>${money(it.qty*it.price)}</td>
+<td>${esc(it.desc)}</td><td>${it.qty}</td><td>${money(it.price)}</td><td>${money(it.qty*it.price)}</td>
 </tr>`).join("");
 
 let installmentHtml="";
@@ -344,7 +329,6 @@ ${D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-wid
 </table>
 <h3>الإجمالي قبل الضريبة: ${money(x.subtotal ?? x.total-(x.tax||0))}</h3>
 <h3>الضريبة: ${money(x.tax||0)}</h3>
-${x.deliveryMode==="توصيل"?`<h3>التوصيل إلى: ${esc(x.deliveryArea||"")} — رسوم التوصيل: ${money(x.deliveryFee||0)}</h3>`:`<h3>استلام البضاعة حالاً</h3>`}
 <h2>الإجمالي: ${money(x.total)}</h2>
 <p>طريقة الدفع: ${esc(x.paymentMethod||"")}</p>
 ${installmentHtml}
