@@ -123,12 +123,15 @@ let old=editId?D.invoices.find(x=>String(x.id)===String(editId)):null;
 box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جديدة"}</h2>
 <form onsubmit="addفاتورة(event)">
 <div class=form>
-<div class=field><label>العميل الاسم</label><input id=fc required value="${esc(old?.client||"")}"></div>
+<div class=field><label>العميل الاسم</label><input id=fc list="invoiceClientList" required autocomplete="off" value="${esc(old?.client||"")}" oninput="fillInvoiceClient()"><datalist id="invoiceClientList">${D.clients.map(c=>`<option value="${esc(c.name)}">${esc(c.phone||"")}</option>`).join("")}</datalist></div>
 <div class=field><label>العميل الهاتف</label><input id=fphone type=tel value="${esc(old?.phone||"")}"></div>
 <div class=field><label>العميل العنوان</label><input id=faddr value="${esc(old?.address||"")}"></div>
 <div class=field><label>التاريخ</label><input id=fd type=date value="${old?.date||new Date().toISOString().slice(0,10)}"></div>
 </div>
 
+<div class="form" style="margin-top:12px">
+<div class=field><label>طريقة استلام البضاعة</label><select id="deliveryMode"><option value="فوري" ${old?.deliveryMode==="فوري"?"selected":""}>فوري - استلام حالاً</option><option value="توصيل" ${old?.deliveryMode==="توصيل"?"selected":""}>Delivery - توصيل</option></select></div>
+</div>
 <h3 style="margin:18px 0 8px">المنتجات / الخدمات</h3>
 <div id="invoiceItems"></div>
 <button type="button" class="btn o" onclick="addInvoiceItem()">＋ إضافة منتج آخر</button>
@@ -166,6 +169,11 @@ if(old){old.items.forEach(item=>{addInvoiceItem();let el=document.querySelector(
 else addInvoiceItem();
 }
 
+function fillInvoiceClient(){
+let name=document.getElementById("fc")?.value.trim();
+let c=D.clients.find(x=>x.name===name);
+if(c){fphone.value=c.phone||"";faddr.value=c.address||"";}
+}
 function addInvoiceItem(){
 let wrap=document.getElementById("invoiceItems");
 let id=Date.now()+Math.floor(Math.random()*10000);
