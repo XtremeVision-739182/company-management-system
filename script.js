@@ -134,7 +134,7 @@ box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جدي
 </div>
 <h3 style="margin:18px 0 8px">المنتجات / الخدمات</h3>
 <div id="invoiceItems"></div>
-<button type="button" class="btn o" onclick="addInvoiceItem()">＋ إضافة منتج آخر</button>
+<button type="button" class="btn +" onclick="addInvoiceItem()">＋ إضافة منتج آخر</button>
 
 <div class=form style="margin-top:12px">
 <div class=field><label>الضريبة %</label><input id=ft type=number value="${old?((old.tax/(old.subtotal||1))*100):D.settings.tax}" min=0></div>
