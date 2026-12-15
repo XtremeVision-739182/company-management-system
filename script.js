@@ -1,7 +1,9 @@
-const def={company:{name:"",phone:"",email:"",address:"",logo:""},employees:[],clients:[],invoices:[],expenses:[],settings:{lang:"ar",color:"#2563eb",currency:"",tax:0}};let D=load(),page="dash";
+const def={company:{name:"",phone:"",email:"",address:"",logo:""},employees:[],clients:[],invoices:[],expenses:[],products:[],branches:[{id:1,name:"الفرع الرئيسي",address:"",phone:""}],stockMoves:[],settings:{lang:"ar",color:"#2563eb",currency:"",tax:0}};let D=load(),page="dash";
 function load(){try{return {...def,...JSON.parse(localStorage.getItem("pm")||"{}")}}catch(e){return structuredClone(def)}}function save(){localStorage.setItem("pm",JSON.stringify(D));}
+function ensureData(){D.products=D.products||[];D.branches=D.branches||[{id:1,name:"الفرع الرئيسي",address:"",phone:""}];D.stockMoves=D.stockMoves||[];D.invoices=D.invoices||[];D.employees=D.employees||[];D.clients=D.clients||[];D.expenses=D.expenses||[];D.settings=D.settings||{lang:"ar",color:"#2563eb",currency:"جنيه",tax:0};}
+ensureData();
 function money(x){return Number(x||0).toLocaleString(D.settings.lang=="en"?"en-EG":"ar-EG",{minimumFractionDigits:2})+" "+D.settings.currency}function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function go(p){page=p;draw()}function draw(){document.documentElement.lang=D.settings.lang;document.documentElement.dir=D.settings.lang=="ar"?"rtl":"ltr";document.documentElement.style.setProperty("--p",D.settings.color);let t={dash:"لوحة التحكم",inv:"الفواتير",emp:"الموظفون",cli:"العملاء",exp:"المصروفات",rep:"التقارير",set:"الإعدادات"};title.textContent=t[page];document.getElementById("companyLogo").innerHTML=D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:120px;max-height:70px;border-radius:10px;background:white;padding:5px">`:"";document.body.setAttribute("data-print-title",t[page]);nav.innerHTML=[["dash","📊 لوحة التحكم"],["inv","🧾 الفواتير"],["emp","👷 الموظفون"],["cli","👥 العملاء"],["exp","💸 المصروفات"],["rep","📈 التقارير"],["set","⚙️ الإعدادات"]].map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({dash:dashboard,inv:invoices,emp:employees,cli:clients,exp:expenses,rep:reports,set:settings}[page])();translatePage()}
+function go(p){page=p;draw()}function draw(){document.documentElement.lang=D.settings.lang;document.documentElement.dir=D.settings.lang=="ar"?"rtl":"ltr";document.documentElement.style.setProperty("--p",D.settings.color);let t={dash:"لوحة التحكم",inv:"الفواتير",emp:"الموظفون",cli:"العملاء",exp:"المصروفات",rep:"التقارير",set:"الإعدادات",prd:"المخزون والمنتجات",brn:"إدارة الفروع"};title.textContent=t[page];document.getElementById("companyLogo").innerHTML=D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:120px;max-height:70px;border-radius:10px;background:white;padding:5px">`:"";document.body.setAttribute("data-print-title",t[page]);nav.innerHTML=[["dash","📊 لوحة التحكم"],["inv","🧾 الفواتير"],["emp","👷 الموظفون"],["cli","👥 العملاء"],["exp","💸 المصروفات"],["rep","📈 التقارير"],["set","⚙️ الإعدادات"],["prd","📦 المخزون والمنتجات"],["brn","🏢 إدارة الفروع"]].map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({dash:dashboard,inv:invoices,emp:employees,cli:clients,exp:expenses,rep:reports,set:settings,prd:productsPage,brn:branchesPage}[page])();translatePage()}
 
 const translations={
 en:{
@@ -123,18 +125,15 @@ let old=editId?D.invoices.find(x=>String(x.id)===String(editId)):null;
 box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جديدة"}</h2>
 <form onsubmit="addفاتورة(event)">
 <div class=form>
-<div class=field><label>العميل الاسم</label><input id=fc list="invoiceClientList" required autocomplete="off" value="${esc(old?.client||"")}" oninput="fillInvoiceClient()"><datalist id="invoiceClientList">${D.clients.map(c=>`<option value="${esc(c.name)}">${esc(c.phone||"")}</option>`).join("")}</datalist></div>
+<div class=field><label>العميل الاسم</label><input id=fc required value="${esc(old?.client||"")}"></div>
 <div class=field><label>العميل الهاتف</label><input id=fphone type=tel value="${esc(old?.phone||"")}"></div>
 <div class=field><label>العميل العنوان</label><input id=faddr value="${esc(old?.address||"")}"></div>
 <div class=field><label>التاريخ</label><input id=fd type=date value="${old?.date||new Date().toISOString().slice(0,10)}"></div>
 </div>
 
-<div class="form" style="margin-top:12px">
-<div class=field><label>طريقة استلام البضاعة</label><select id="deliveryMode"><option value="فوري" ${old?.deliveryMode==="فوري"?"selected":""}>فوري - استلام حالاً</option><option value="توصيل" ${old?.deliveryMode==="توصيل"?"selected":""}>Delivery - توصيل</option></select></div>
-</div>
 <h3 style="margin:18px 0 8px">المنتجات / الخدمات</h3>
 <div id="invoiceItems"></div>
-<button type="button" class="btn +" onclick="addInvoiceItem()">＋ إضافة منتج آخر</button>
+<button type="button" class="btn o" onclick="addInvoiceItem()">＋ إضافة منتج آخر</button>
 
 <div class=form style="margin-top:12px">
 <div class=field><label>الضريبة %</label><input id=ft type=number value="${old?((old.tax/(old.subtotal||1))*100):D.settings.tax}" min=0></div>
@@ -169,11 +168,6 @@ if(old){old.items.forEach(item=>{addInvoiceItem();let el=document.querySelector(
 else addInvoiceItem();
 }
 
-function fillInvoiceClient(){
-let name=document.getElementById("fc")?.value.trim();
-let c=D.clients.find(x=>x.name===name);
-if(c){fphone.value=c.phone||"";faddr.value=c.address||"";}
-}
 function addInvoiceItem(){
 let wrap=document.getElementById("invoiceItems");
 let id=Date.now()+Math.floor(Math.random()*10000);
@@ -342,3 +336,21 @@ if(form){e.preventDefault();window.invoiceF1Print=true;form.requestSubmit();}
 }
 });
 modal.onclick=e=>{if(e.target===modal)closeM()};draw();
+
+// Inventory and branch module added to the original application
+function productsPage(){
+ content.innerHTML=`<div class="card"><button class="btn p" onclick="productForm()">＋ إضافة منتج</button>
+ <input id="productSearch" placeholder="بحث بالاسم أو الكود" oninput="renderProducts()" style="padding:10px;border:1px solid var(--border);border-radius:8px;margin:10px;width:min(320px,100%)">
+ <div id="productsTable"></div></div><div class="card"><h3>حركة المخزون</h3><div style="overflow:auto"><table class="table"><tr><th>التاريخ</th><th>المنتج</th><th>الفرع</th><th>الحركة</th><th>الكمية</th><th>ملاحظة</th></tr>${D.stockMoves.slice().reverse().map(m=>`<tr><td>${m.date}</td><td>${esc(m.productName)}</td><td>${esc(m.branchName)}</td><td>${esc(m.type)}</td><td>${m.qty}</td><td>${esc(m.note||"")}</td></tr>`).join("")}</table></div></div>`;
+ renderProducts();
+}
+function renderProducts(){let q=(document.getElementById("productSearch")?.value||"").toLowerCase();let list=D.products.filter(p=>(p.name+" "+p.sku).toLowerCase().includes(q));document.getElementById("productsTable").innerHTML=`<table class="table"><tr><th>الكود</th><th>المنتج</th><th>سعر الشراء</th><th>سعر البيع</th><th>المخزون</th><th>حد التنبيه</th><th>الفرع</th><th>إجراءات</th></tr>${list.map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><b>${p.stock}</b> ${p.stock<=p.min?"<span class='badge unpaid'>مخزون منخفض</span>":""}</td><td>${p.min}</td><td>${esc(D.branches.find(b=>b.id==p.branchId)?.name||"غير محدد")}</td><td><button class="btn p" onclick="productForm(${p.id})">تعديل</button> <button class="btn o" onclick="receiveStock(${p.id})">توريد</button> <button class="btn d" onclick="deleteProduct(${p.id})">حذف</button></td></tr>`).join("")}</table>`}
+function productForm(id=null){let p=id?D.products.find(x=>x.id==id):null;box.innerHTML=`<h2>${p?"تعديل منتج":"إضافة منتج"}</h2><form onsubmit="saveProduct(event,${id||"null"})"><div class=form><div class=field><label>اسم المنتج</label><input id=pn required value="${esc(p?.name||"")}"></div><div class=field><label>الكود / SKU</label><input id=psku required value="${esc(p?.sku||"")}"></div><div class=field><label>الوصف</label><input id=pd value="${esc(p?.desc||"")}"></div><div class=field><label>سعر الشراء</label><input id=pc type=number min=0 step=.01 value="${p?.cost||0}"></div><div class=field><label>سعر البيع</label><input id=pp type=number min=0 step=.01 value="${p?.price||0}"></div><div class=field><label>الكمية الحالية</label><input id=pstock type=number min=0 step=1 value="${p?.stock||0}"></div><div class=field><label>حد المخزون المنخفض</label><input id=pmin type=number min=0 step=1 value="${p?.min||0}"></div><div class=field><label>الفرع</label><select id=pbranch>${D.branches.map(b=>`<option value="${b.id}" ${p?.branchId==b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div></div><br><button class="btn p">حفظ</button> <button type=button class="btn o" onclick=closeM()>إلغاء</button></form>`;openM()}
+function saveProduct(e,id){e.preventDefault();let sku=psku.value.trim();if(D.products.some(p=>p.sku.toLowerCase()==sku.toLowerCase()&&p.id!=id)){alert("كود المنتج مستخدم بالفعل");return}let old=id?D.products.find(p=>p.id==id):null;let p={id:id||Date.now(),name:pn.value.trim(),sku,desc:pd.value,cost:+pc.value||0,price:+pp.value||0,stock:Math.max(0,+pstock.value||0),min:Math.max(0,+pmin.value||0),branchId:+pbranch.value};if(old){let diff=p.stock-old.stock;if(diff)stockMove(p,diff>0?"تعديل زيادة":"تعديل نقص",Math.abs(diff),"تعديل رصيد المنتج");Object.assign(old,p)}else{D.products.push(p);if(p.stock)stockMove(p,"رصيد افتتاحي",p.stock,"إضافة منتج")}save();closeM();draw()}
+function stockMove(p,type,qty,note){D.stockMoves.push({id:Date.now()+Math.random(),date:new Date().toISOString().slice(0,10),productId:p.id,productName:p.name,branchId:p.branchId,branchName:D.branches.find(b=>b.id==p.branchId)?.name||"",type,qty,note})}
+function receiveStock(id){let p=D.products.find(x=>x.id==id);let n=prompt("كمية التوريد:", "1");if(n===null)return;n=Math.floor(+n);if(n<=0){alert("أدخل كمية موجبة");return}p.stock+=n;stockMove(p,"توريد",n,"توريد مخزون");save();draw()}
+function deleteProduct(id){if(D.invoices.some(i=>(i.items||[]).some(it=>it.productId==id))){alert("لا يمكن حذف منتج مرتبط بفواتير. يمكنك تعديل بياناته أو إيقاف استخدامه.");return}if(confirm("حذف المنتج؟")){D.products=D.products.filter(p=>p.id!=id);save();draw()}}
+function branchesPage(){content.innerHTML=`<div class="card"><button class="btn p" onclick="branchForm()">＋ إضافة فرع</button><table class=table><tr><th>اسم الفرع</th><th>العنوان</th><th>الهاتف</th><th>المنتجات بالمخزون</th><th></th></tr>${D.branches.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.address)}</td><td>${esc(b.phone)}</td><td>${D.products.filter(p=>p.branchId==b.id).length}</td><td><button class="btn p" onclick="branchForm(${b.id})">تعديل</button> <button class="btn o" onclick="transferStock(${b.id})">تحويل مخزون</button></td></tr>`).join("")}</table></div>`}
+function branchForm(id=null){let b=id?D.branches.find(x=>x.id==id):null;box.innerHTML=`<h2>${b?"تعديل فرع":"إضافة فرع"}</h2><form onsubmit="saveBranch(event,${id||"null"})"><div class=form><div class=field><label>اسم الفرع</label><input id=bn required value="${esc(b?.name||"")}"></div><div class=field><label>الهاتف</label><input id=bp value="${esc(b?.phone||"")}"></div><div class=field full><label>العنوان</label><input id=ba value="${esc(b?.address||"")}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}
+function saveBranch(e,id){e.preventDefault();let b={id:id||Date.now(),name:bn.value.trim(),phone:bp.value,address:ba.value};if(id)Object.assign(D.branches.find(x=>x.id==id),b);else D.branches.push(b);save();closeM();draw()}
+function transferStock(fromId){let candidates=D.products.filter(p=>p.branchId==fromId&&p.stock>0);if(!candidates.length){alert("لا توجد منتجات متاحة للتحويل من هذا الفرع");return}let productId=prompt("أدخل رقم المنتج من القائمة: "+candidates.map(p=>p.id+" — "+p.name+" (متاح "+p.stock+")").join("\\n"));let p=D.products.find(x=>x.id==+productId&&x.branchId==fromId);if(!p)return;let toId=+prompt("رقم الفرع المستلم: "+D.branches.filter(b=>b.id!=fromId).map(b=>b.id+" — "+b.name).join("\\n"));let target=D.branches.find(b=>b.id==toId&&b.id!=fromId);if(!target)return;let qty=Math.floor(+prompt("الكمية للتحويل:", "1"));if(qty<=0||qty>p.stock){alert("كمية غير صحيحة أو أكبر من المتاح");return}p.stock-=qty;let copy=D.products.find(x=>x.sku==p.sku&&x.branchId==toId);if(copy)copy.stock+=qty;else D.products.push({...p,id:Date.now(),branchId:toId,stock:qty});stockMove(p,"تحويل صادر",qty,"إلى "+target.name);stockMove({...p,branchId:toId},"تحويل وارد",qty,"من "+D.branches.find(b=>b.id==fromId).name);save();draw()}
