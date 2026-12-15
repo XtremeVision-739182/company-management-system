@@ -21,4 +21,36 @@
 
 /* Enhanced inventory and branch layouts */ .table{min-width:700px} .card{overflow-x:auto} input,select,button{font:inherit} .nav{max-height:75vh;overflow:auto} @media(max-width:800px){.side{position:relative;inset:auto;direction:rtl}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.nav button{margin:0}.main{margin:0;width:100%}}
 
-.help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.help-grid article{border:1px solid var(--border);border-radius:12px;padding:14px;background:#f8fafc}.help-grid h4{margin:4px 0 8px}.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:14px;margin-top:15px;line-height:1.7}@media(max-width:900px){.help-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.help-grid{grid-template-columns:1fr}}
+/* PDF guide alignment refinements */
+:root{--bg:#101729;--card:#fff;--text:#172033;--muted:#64748b;--border:#d8dee9}
+body{background:#101729}
+.side{box-shadow:8px 0 28px #0002;z-index:4}
+.side h2{font-size:19px;line-height:1.5}
+.nav button{font-size:14px;transition:background .18s ease,color .18s ease}
+.nav button.on{background:#ffffff20;border-right:3px solid var(--p)}
+.main{min-width:0}
+.top h1{color:#f8fafc;font-size:25px;margin:4px 0 18px}
+.card{box-shadow:0 5px 18px #00000012}
+.table th{background:#2450cf;color:#fff;white-space:nowrap}
+.table td{background:#fff;color:#172033}
+.table tr:hover td{background:#f6f8ff}
+.field input:focus,.field select:focus{outline:2px solid color-mix(in srgb,var(--p) 25%,transparent);border-color:var(--p)}
+.modal{backdrop-filter:blur(3px)}
+.box{box-shadow:0 20px 60px #0004}
+.help-hero{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:22px;margin-bottom:14px}
+.help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.help-topic{border:1px solid var(--border);border-radius:12px;padding:14px;background:#fff}
+.help-topic h3{margin:0 0 8px;color:#1e40af}
+.help-topic details{border-top:1px solid var(--border);padding:9px 0}
+.help-topic summary{cursor:pointer;font-weight:bold}
+.help-topic p{line-height:1.8;color:#475569}
+.help-search{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin:0 0 14px}
+@media(max-width:800px){
+ .help-grid{grid-template-columns:1fr}
+ .side{z-index:4}
+ .main{padding:14px}
+ .top h1{font-size:21px}
+ .table{min-width:760px}
+ .card{max-width:100%}
+ .box{padding:16px}
+}
