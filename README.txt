@@ -59,3 +59,11 @@ implement secure server authentication, roles, central SQL database, real
 multi-device synchronization, or server-side backup. Branch records and stock
 are stored in the same browser data store. These production capabilities need
 a backend service and database; they cannot be made secure by client-side JS.
+
+HELP CENTER & LANGUAGES
+----------------------
+- Added a Help Center section at the end of the side navigation with descriptions of the dashboard, invoices, employees, clients, expenses, reports, settings, products/inventory, and branches.
+- Preserved the existing six built-in interface language choices: Arabic, English, French, Persian, Chinese, and Hindi.
+- Added an extended language list and Google Translate website widget in the Help Center. Google Translate can translate into 200+ languages depending on current service support; an internet connection is required and machine translation may not be perfect. The extended list is a language picker/catalog, not 200 manually authored native translations.
+- The language service is external and may change or be blocked by browser/network settings.
+
