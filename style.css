@@ -18,3 +18,5 @@
   }
 }
 .invoice-item{border:1px solid var(--border);background:#f8fafc}
+
+/* Enhanced inventory and branch layouts */ .table{min-width:700px} .card{overflow-x:auto} input,select,button{font:inherit} .nav{max-height:75vh;overflow:auto} @media(max-width:800px){.side{position:relative;inset:auto;direction:rtl}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.nav button{margin:0}.main{margin:0;width:100%}}
