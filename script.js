@@ -2,8 +2,8 @@ const def={company:{name:"",phone:"",email:"",address:"",logo:""},employees:[],c
 function load(){try{return {...def,...JSON.parse(localStorage.getItem("pm")||"{}")}}catch(e){return structuredClone(def)}}function save(){localStorage.setItem("pm",JSON.stringify(D));}
 function ensureData(){D.products=D.products||[];D.branches=D.branches||[{id:1,name:"الفرع الرئيسي",address:"",phone:""}];D.stockMoves=D.stockMoves||[];D.invoices=D.invoices||[];D.employees=D.employees||[];D.clients=D.clients||[];D.expenses=D.expenses||[];D.settings=D.settings||{lang:"ar",color:"#2563eb",currency:"جنيه",tax:0};}
 ensureData();
-function money(x){return Number(x||0).toLocaleString(D.settings.lang=="en"?"en-EG":"ar-EG",{minimumFractionDigits:2})+" "+D.settings.currency}function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function go(p){page=p;draw()}function draw(){document.documentElement.lang=D.settings.lang;document.documentElement.dir=D.settings.lang=="ar"?"rtl":"ltr";document.documentElement.style.setProperty("--p",D.settings.color);let t={dash:"لوحة التحكم",inv:"الفواتير",emp:"الموظفون",cli:"العملاء",exp:"المصروفات",rep:"التقارير",set:"الإعدادات",prd:"المخزون والمنتجات",brn:"إدارة الفروع",help:"مركز المساعدة واللغات"};title.textContent=t[page];document.getElementById("companyLogo").innerHTML=D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:120px;max-height:70px;border-radius:10px;background:white;padding:5px">`:"";document.body.setAttribute("data-print-title",t[page]);nav.innerHTML=[["dash","📊 لوحة التحكم"],["inv","🧾 الفواتير"],["emp","👷 الموظفون"],["cli","👥 العملاء"],["exp","💸 المصروفات"],["rep","📈 التقارير"],["set","⚙️ الإعدادات"],["prd","📦 المخزون والمنتجات"],["brn","🏢 إدارة الفروع"],["help","🧭 مركز المساعدة واللغات"]].map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({dash:dashboard,inv:invoices,emp:employees,cli:clients,exp:expenses,rep:reports,set:settings,prd:productsPage,brn:branchesPage,help:helpCenter}[page])();translatePage()}
+function money(x){return Number(x||0).toLocaleString("en-EG",{minimumFractionDigits:2})+" "+D.settings.currency}function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function go(p){page=p;draw()}function draw(){document.documentElement.lang=D.settings.lang;document.documentElement.dir=D.settings.lang=="ar"?"rtl":"ltr";document.documentElement.style.setProperty("--p",D.settings.color);let t={dash:"لوحة التحكم",inv:"الفواتير",emp:"الموظفون",cli:"العملاء",exp:"المصروفات",rep:"التقارير",set:"الإعدادات",prd:"المخزون والمنتجات",brn:"إدارة الفروع",help:"مركز المساعدة ودليل الاستخدام"};title.textContent=t[page];document.getElementById("companyLogo").innerHTML=D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:120px;max-height:70px;border-radius:10px;background:white;padding:5px">`:"";document.body.setAttribute("data-print-title",t[page]);nav.innerHTML=[["dash","📊 لوحة التحكم"],["inv","🧾 الفواتير"],["emp","👷 الموظفون"],["cli","👥 العملاء"],["exp","💸 المصروفات"],["rep","📈 التقارير"],["set","⚙️ الإعدادات"],["prd","📦 المخزون والمنتجات"],["brn","🏢 إدارة الفروع"],["help","❔ مركز المساعدة ودليل الاستخدام"]].map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({dash:dashboard,inv:invoices,emp:employees,cli:clients,exp:expenses,rep:reports,set:settings,prd:productsPage,brn:branchesPage,help:helpCenter}[page])();translatePage()}
 
 const translations={
 en:{
@@ -118,25 +118,32 @@ function translatePage(){
 }
 function dashboard(){let s=D.invoices.reduce((a,x)=>a+x.total,0),e=D.expenses.reduce((a,x)=>a+x.amount,0);content.innerHTML=`<div class="grid">${stat("🧾","الفواتير",D.invoices.length)}${stat("💰","المبيعات",money(s))}${stat("👷","الموظفون",D.employees.length)}${stat("💸","المصروفات",money(e))}</div><div class="grid2"><div class="card"><h3>إجراءات سريعة</h3><button class="btn p" onclick="invoiceForm()">Create فاتورة</button> <button class="btn ok" onclick="employeeForm()">إضافة موظف</button></div><div class="card"><h3>صافي الربح التقديري</h3><div class="num">${money(s-e)}</div></div></div><div class="card"><h3>Recent الفواتير</h3>${invoiceTable(D.invoices.slice(-5).reverse())}</div>`}function stat(i,l,n){return `<div class="card"><div>${i}</div><div class="num">${n}</div><div class="muted">${l}</div></div>`}
 function invoiceTable(a){if(!a.length)return"<p class='muted'>لا توجد بيانات</p>";return`<table class=table><tr><th>رقم الفاتورة</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>المسدّد</th><th>المتبقي</th><th>الحالة</th><th>الإجراءات</th></tr>${a.map(x=>{let paid=invoicePaid(x),balance=Math.max(0,(+x.total||0)-paid);return`<tr><td>${esc(x.no)}</td><td>${esc(x.client)}</td><td>${x.date}</td><td>${money(x.total)}</td><td>${money(paid)}</td><td>${money(balance)}</td><td><span class="badge ${balance<=0?"paid":"unpaid"}">${balance<=0?"مدفوعة بالكامل":paid>0?"مدفوعة جزئيًا":"غير مدفوعة"}</span></td><td><button class="btn p" onclick="recordPayment('${x.id}')">تسجيل سداد</button> <button class="btn d" onclick="cancelPayment('${x.id}')">إلغاء سداد</button> <button class="btn o" onclick="printInv('${x.id}')">طباعة</button> <button class="btn p" onclick="invoiceForm('${x.id}')">تعديل</button> <button class="btn d" onclick="del('invoices','${x.id}')">حذف</button></td></tr>`}).join("")}</table>`}
-function invoicePaid(inv){return (inv.payments||[]).filter(p=>!p.canceled).reduce((sum,p)=>sum+(+p.amount||0),0)}
+function invoicePaid(inv){
+ let recorded=(inv.payments||[]).filter(p=>!p.canceled).reduce((sum,p)=>sum+(+p.amount||0),0);
+ if(inv.installment)return Math.min(+inv.total||0,(+inv.downPayment||0)+recorded+(inv.installments||[]).filter(x=>x.paid).reduce((sum,x)=>sum+(+x.amount||0),0));
+ if(recorded)return recorded;
+ return inv.status==="paid"?(+inv.total||0):0;
+}
 function recordPayment(id){let inv=D.invoices.find(x=>String(x.id)===String(id));if(!inv)return;let balance=Math.max(0,(+inv.total||0)-invoicePaid(inv));if(balance<=0){alert("الفاتورة مسددة بالكامل بالفعل");return}let amount=prompt("أدخل مبلغ السداد. المتبقي: "+money(balance),String(balance));if(amount===null)return;amount=+amount;if(!Number.isFinite(amount)||amount<=0||amount>balance){alert("المبلغ غير صحيح أو أكبر من المبلغ المتبقي");return}let method=prompt("طريقة السداد (نقدًا / InstaPay / محفظة / Vodafone Cash / VISA):",inv.paymentMethod||"نقدًا");if(method===null)return;inv.payments=inv.payments||[];inv.payments.push({id:Date.now(),date:new Date().toISOString().slice(0,10),amount,method:method.trim(),canceled:false});let paid=invoicePaid(inv);inv.status=paid>=inv.total?"paid":paid>0?"partial":"unpaid";inv.amountPaid=paid;inv.balance=Math.max(0,inv.total-paid);save();draw();alert("تم تسجيل السداد بنجاح")}
 function cancelPayment(id){let inv=D.invoices.find(x=>String(x.id)===String(id));if(!inv)return;let active=(inv.payments||[]).filter(p=>!p.canceled);if(!active.length){alert("لا توجد عمليات سداد فعالة لإلغائها");return}let list=active.map((p,i)=>`${i+1}) ${p.date} — ${money(p.amount)} — ${p.method}`).join("\n");let choice=prompt("اختر رقم عملية السداد المراد إلغاؤها:\n"+list,"1");if(choice===null)return;let payment=active[+choice-1];if(!payment){alert("اختيار غير صحيح");return}if(!confirm("تأكيد إلغاء السداد بقيمة "+money(payment.amount)+"؟"))return;payment.canceled=true;let paid=invoicePaid(inv);inv.amountPaid=paid;inv.balance=Math.max(0,inv.total-paid);inv.status=paid>=inv.total?"paid":paid>0?"partial":"unpaid";save();draw();alert("تم إلغاء عملية السداد وتحديث رصيد الفاتورة")}
 
-function invoices(){content.innerHTML=`<div class=card><button class="btn p" onclick="invoiceForm()">＋ فاتورة جديدة</button><div style="overflow:auto;margin-top:15px">${invoiceTable(D.invoices.slice().reverse())}</div></div>`}
+function invoices(){content.innerHTML=`<div class=card><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="btn p" onclick="invoiceForm()">＋ فاتورة جديدة</button>${helpButton("invoices")}</div><div style="overflow:auto;margin-top:15px">${invoiceTable(D.invoices.slice().reverse())}</div></div>`}
 function invoiceForm(editId=null){
 window.editingInvoiceId=editId;
 let old=editId?D.invoices.find(x=>String(x.id)===String(editId)):null;
 box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جديدة"}</h2>
 <form onsubmit="addفاتورة(event)">
 <div class=form>
-<div class=field><label>العميل الاسم</label><input id=fc required value="${esc(old?.client||"")}"></div>
+<div class=field><label>العميل الاسم</label><input id=fc list="savedClients" required value="${esc(old?.client||"")}" onchange="fillClientDetails()"><datalist id="savedClients">${D.clients.map(c=>`<option value="${esc(c.name)}"></option>`).join("")}</datalist></div>
 <div class=field><label>العميل الهاتف</label><input id=fphone type=tel value="${esc(old?.phone||"")}"></div>
 <div class=field><label>العميل العنوان</label><input id=faddr value="${esc(old?.address||"")}"></div>
 <div class=field><label>التاريخ</label><input id=fd type=date value="${old?.date||new Date().toISOString().slice(0,10)}"></div>
+<div class=field><label>طريقة استلام البضاعة</label><select id="deliveryMethod"><option value="فوري - استلام حالًا">فوري - استلام حالًا</option><option value="Delivery - توصيل">Delivery - توصيل</option></select></div>
+<div class=field><label>الفرع</label><select id="invoiceBranch">${D.branches.map(b=>`<option value="${b.id}" ${old?.branchId==b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>
 </div>
 
 <h3 style="margin:18px 0 8px">المنتجات / الخدمات</h3>
-<div id="invoiceItems"></div>
+<div id="invoiceItems"></div><datalist id="invoiceProductList">${D.products.map(p=>`<option value="${esc(p.name)}"></option>`).join("")}</datalist>
 <button type="button" class="btn o" onclick="addInvoiceItem()">＋ إضافة منتج آخر</button>
 
 <div class=form style="margin-top:12px">
@@ -168,7 +175,7 @@ box.innerHTML=`<h2>🧾 ${old?"تعديل الفاتورة":"فاتورة جدي
 <button type=button class="btn o" onclick=closeM()>إلغاء</button>
 </form>`;
 openM();
-if(old){old.items.forEach(item=>{addInvoiceItem();let el=document.querySelector(".invoice-item:last-child");el.querySelector(".item-desc").value=item.desc;el.querySelector(".item-qty").value=item.qty;el.querySelector(".item-price").value=item.price;});document.getElementById("installmentEnabled").value=old.installment?"yes":"no";toggleInstallments();fpm.value=old.paymentMethod||"نقدًا";updateInvoicePreview();}
+if(old){if(document.getElementById("deliveryMethod"))deliveryMethod.value=old.deliveryMethod||"فوري - استلام حالًا";(old.items||[]).forEach(item=>{addInvoiceItem();let el=document.querySelector(".invoice-item:last-child");el.querySelector(".item-desc").value=item.desc;el.querySelector(".item-qty").value=item.qty;el.querySelector(".item-price").value=item.price;});document.getElementById("installmentEnabled").value=old.installment?"yes":"no";toggleInstallments();fpm.value=old.paymentMethod||"نقدًا";updateInvoicePreview();}
 else addInvoiceItem();
 }
 
@@ -178,7 +185,7 @@ let id=Date.now()+Math.floor(Math.random()*10000);
 wrap.insertAdjacentHTML("beforeend",`
 <div class="invoice-item card" data-item="${id}" style="margin-bottom:8px;padding:12px">
 <div class=form>
-<div class=field><label>الخدمة / المنتج</label><input class="item-desc" required oninput="updateInvoicePreview()"></div>
+<div class=field><label>الخدمة / المنتج</label><input class="item-desc" list="invoiceProductList" required oninput="updateInvoicePreview()"></div>
 <div class=field><label>الكمية</label><input class="item-qty" type=number value=1 min=1 step=1 oninput="updateInvoicePreview()"></div>
 <div class=field><label>السعر</label><input class="item-price" type=number min=0 step=.01 required oninput="updateInvoicePreview()"></div>
 <div class=field style="display:flex;align-items:end">
@@ -226,6 +233,35 @@ ${installment?`<div style="margin-top:8px">الدفعة المقدمة: ${money(
 <div>قيمة كل قسط تقريبًا: ${money(per)}</div>`:""}`;
 }
 
+
+function applyInvoiceStock(items,branchId,previous){
+ const products=D.products||[];
+ const snapshots=new Map();
+ const remember=p=>{if(p&&!snapshots.has(p.id))snapshots.set(p.id,p.stock);};
+ (previous?.stockItems||[]).forEach(old=>{let p=products.find(x=>x.id==old.productId);if(p){remember(p);p.stock+=+old.qty||0;}});
+ const totals=new Map();
+ for(const item of items){
+  const matches=products.filter(p=>p.name.trim().toLowerCase()===item.desc.trim().toLowerCase()||String(p.sku).trim().toLowerCase()===item.desc.trim().toLowerCase());
+  const match=matches.find(p=>+p.branchId===+branchId)||matches[0];
+  if(!match)continue;
+  remember(match);
+  if(+match.branchId!==+branchId){
+   snapshots.forEach((stock,id)=>{let p=products.find(x=>x.id==id);if(p)p.stock=stock;});
+   alert("المنتج «"+match.name+"» غير موجود في الفرع المحدد.");return null;
+  }
+  totals.set(match.id,(totals.get(match.id)||0)+(+item.qty||0));
+ }
+ for(const [id,qty] of totals){
+  const p=products.find(x=>x.id==id);
+  if(+p.stock<qty){
+   snapshots.forEach((stock,key)=>{let x=products.find(v=>v.id==key);if(x)x.stock=stock;});
+   alert("الكمية المتاحة من «"+p.name+"» غير كافية. المتاح: "+p.stock);return null;
+  }
+ }
+ const deductions=[...totals].map(([productId,qty])=>({productId,qty}));
+ deductions.forEach(d=>{let p=products.find(x=>x.id==d.productId);p.stock-=d.qty;stockMove(p,"بيع بفاتورة",d.qty,"فاتورة");});
+ return deductions;
+}
 function addفاتورة(e){
 e.preventDefault();
 let items=getInvoiceItems();
@@ -250,7 +286,7 @@ d.setDate(d.getDate()+days*i);
 let amount=i===count ? remaining-per*(count-1) : per;
 installments.push({
 number:i,
-dueDate:d.toISOString().slice(0,10),
+dueDate:[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"),
 amount:amount,
 paid:false
 });
@@ -259,7 +295,7 @@ paid:false
 
 let invoiceData={
 id:window.editingInvoiceId||Date.now(),
-no:window.editingInvoiceId?(D.invoices.find(x=>String(x.id)===String(window.editingInvoiceId))?.no||"INV-"+String(D.invoices.length).padStart(5,"0")):"INV-"+String(D.invoices.length+1).padStart(5,"0"),
+no:window.editingInvoiceId?(D.invoices.find(x=>String(x.id)===String(window.editingInvoiceId))?.no||"INV-"+String(D.invoices.length).padStart(5,"0")):"INV-"+String(Math.max(0,...D.invoices.map(x=>parseInt(String(x.no||"").replace(/\\D/g,""))||0))+1).padStart(5,"0"),
 client:fc.value,
 phone:fphone.value,
 address:faddr.value,
@@ -287,18 +323,44 @@ window.editingInvoiceId=null;
 save();closeM();draw();
 if(window.invoiceF1Print){window.invoiceF1Print=false;printInv(invoiceData.id);setTimeout(()=>document.getElementById("invoicePrintBtn")?.focus(),80);}
 }
-function employees(){content.innerHTML=`<div class=card><button class="btn p" onclick="employeeForm()">＋ إضافة موظف</button><table class=table><tr><th>الاسم</th><th>الوظيفة</th><th>الهاتف</th><th>الراتب</th><th></th></tr>${D.employees.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.job)}</td><td>${esc(x.phone)}</td><td>${money(x.salary)}</td><td><button class="btn p" onclick="employeeForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('employees',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
+
+function fillClientDetails(){
+ let c=D.clients.find(x=>x.name.trim().toLowerCase()===fc.value.trim().toLowerCase());
+ if(c){fphone.value=c.phone||"";faddr.value=c.address||"";}
+}
+function payInstallment(id,n){
+ let inv=D.invoices.find(x=>String(x.id)===String(id));if(!inv)return;
+ let part=(inv.installments||[]).find(x=>+x.number===+n);if(!part)return;
+ if(part.paid){alert("هذا القسط مسدد بالفعل");return;}
+ if(!confirm("تأكيد تسجيل سداد القسط رقم "+n+"؟"))return;
+ part.paid=true;part.paidDate=new Date().toLocaleDateString("en-CA");
+ let paid=invoicePaid(inv);inv.amountPaid=paid;inv.balance=Math.max(0,inv.total-paid);
+ inv.status=paid>=inv.total?"paid":paid>0?"partial":"unpaid";
+ save();printInv(id);
+}
+function undoInstallment(id,n){
+ let inv=D.invoices.find(x=>String(x.id)===String(id));if(!inv)return;
+ let part=(inv.installments||[]).find(x=>+x.number===+n);if(!part)return;
+ if(!part.paid)return;
+ if(!confirm("إلغاء سداد القسط رقم "+n+"؟"))return;
+ part.paid=false;delete part.paidDate;
+ let paid=invoicePaid(inv);inv.amountPaid=paid;inv.balance=Math.max(0,inv.total-paid);
+ inv.status=paid>=inv.total?"paid":paid>0?"partial":"unpaid";
+ save();printInv(id);
+}
+function helpButton(topic){return `<button class="btn o no-print" onclick="openHelpTopic('${topic}')">؟ شرح</button>`}
+function employees(){content.innerHTML=`<div class=card><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="btn p" onclick="employeeForm()">＋ إضافة موظف</button>${helpButton("employees")}</div><table class=table><tr><th>الاسم</th><th>الوظيفة</th><th>الهاتف</th><th>الراتب</th><th></th></tr>${D.employees.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.job)}</td><td>${esc(x.phone)}</td><td>${money(x.salary)}</td><td><button class="btn p" onclick="employeeForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('employees',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
 function employeeForm(editId=null){let old=editId?D.employees.find(x=>x.id==editId):null;box.innerHTML=`<h2>👷 ${old?"تعديل موظف":"إضافة موظف"}</h2><form onsubmit="addEmployee(event,${editId||"null"})"><div class=form><div class=field><label>الاسم</label><input id=en required value="${esc(old?.name||"")}"></div><div class=field><label>الوظيفة</label><input id=ej required value="${esc(old?.job||"")}"></div><div class=field><label>الهاتف</label><input id=ep value="${esc(old?.phone||"")}"></div><div class=field><label>الراتب</label><input id=es type=number value="${old?.salary||0}"></div><div class=field><label>أيام الحضور</label><input id=ea type=number value="${old?.attendance||0}"></div><div class=field><label>ملاحظات</label><input id=eno value="${esc(old?.note||"")}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}
 function addEmployee(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),name:en.value,job:ej.value,phone:ep.value,salary:+es.value||0,attendance:+ea.value||0,note:eno.value};if(editId){let i=D.employees.findIndex(x=>x.id==editId);if(i>=0)D.employees[i]=data}else D.employees.push(data);save();closeM();draw()}
-function clients(){content.innerHTML=`<div class=card><button class="btn p" onclick="clientForm()">＋ إضافة عميل</button><table class=table><tr><th>الاسم</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>العنوان</th><th></th></tr>${D.clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.email)}</td><td>${esc(x.address)}</td><td><button class="btn p" onclick="clientForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('clients',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
+function clients(){content.innerHTML=`<div class=card><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="btn p" onclick="clientForm()">＋ إضافة عميل</button>${helpButton("clients")}</div><table class=table><tr><th>الاسم</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>العنوان</th><th></th></tr>${D.clients.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.email)}</td><td>${esc(x.address)}</td><td><button class="btn p" onclick="clientForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('clients',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
 function clientForm(editId=null){let old=editId?D.clients.find(x=>x.id==editId):null;box.innerHTML=`<h2>👥 ${old?"تعديل عميل":"إضافة عميل"}</h2><form onsubmit="addClient(event,${editId||"null"})"><div class=form><div class=field><label>الاسم</label><input id=cn required value="${esc(old?.name||"")}"></div><div class=field><label>الهاتف</label><input id=cp value="${esc(old?.phone||"")}"></div><div class=field><label>البريد الإلكتروني</label><input id=ce value="${esc(old?.email||"")}"></div><div class=field><label>العنوان</label><input id=ca value="${esc(old?.address||"")}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addClient(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),name:cn.value,phone:cp.value,email:ce.value,address:ca.value};if(editId){let i=D.clients.findIndex(x=>x.id==editId);if(i>=0)D.clients[i]=data}else D.clients.push(data);save();closeM();draw()}
-function expenses(){content.innerHTML=`<div class=card><button class="btn p" onclick="expenseForm()">＋ إضافة مصروف</button><table class=table><tr><th>الوصف</th><th>الفئة</th><th>التاريخ</th><th>المبلغ</th><th></th></tr>${D.expenses.map(x=>`<tr><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${x.date}</td><td>${money(x.amount)}</td><td><button class="btn p" onclick="expenseForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('expenses',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
+function expenses(){content.innerHTML=`<div class=card><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="btn p" onclick="expenseForm()">＋ إضافة مصروف</button>${helpButton("expenses")}</div><table class=table><tr><th>الوصف</th><th>الفئة</th><th>التاريخ</th><th>المبلغ</th><th></th></tr>${D.expenses.map(x=>`<tr><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${x.date}</td><td>${money(x.amount)}</td><td><button class="btn p" onclick="expenseForm(${x.id})">تعديل</button> <button class="btn d" onclick="del('expenses',${x.id})">حذف</button></td></tr>`).join("")}</table></div>`}
 function expenseForm(editId=null){let old=editId?D.expenses.find(x=>x.id==editId):null;box.innerHTML=`<h2>💸 ${old?"تعديل مصروف":"إضافة مصروف"}</h2><form onsubmit="addExpense(event,${editId||"null"})"><div class=form><div class=field><label>الوصف</label><input id=xd required value="${esc(old?.desc||"")}"></div><div class=field><label>الفئة</label><input id=xc value="${esc(old?.cat||"")}"></div><div class=field><label>التاريخ</label><input id=xdate type=date value="${old?.date||new Date().toISOString().slice(0,10)}"></div><div class=field><label>المبلغ</label><input id=xa type=number min=0 step=.01 required value="${old?.amount||""}"></div></div><br><button class="btn p">حفظ</button></form>`;openM()}function addExpense(e,editId=null){e.preventDefault();let data={id:editId||Date.now(),desc:xd.value,cat:xc.value,date:xdate.value,amount:+xa.value};if(editId){let i=D.expenses.findIndex(x=>x.id==editId);if(i>=0)D.expenses[i]=data}else D.expenses.push(data);save();closeM();draw()}
 function reports(){let s=D.invoices.reduce((a,x)=>a+x.total,0),e=D.expenses.reduce((a,x)=>a+x.amount,0),p=D.invoices.filter(x=>x.status=="paid").reduce((a,x)=>a+x.total,0);content.innerHTML=`<div class=grid>${stat("💰","المبيعات",money(s))}${stat("✅","المبالغ المحصلة",money(p))}${stat("💸","المصروفات",money(e))}${stat("📌","الالصافي",money(p-e))}</div><div class=card><button class="btn p" onclick=print()>🖨️ طباعة Report</button></div>`}
 function settings(){content.innerHTML=`<div class=grid2><div class=card><h3>⚙️ تخصيص النظام</h3><form onsubmit="saveSet(event)"><div class=form><div class=field><label>Company الاسم</label><input id=sn value="${esc(D.company.name)}"></div><div class=field><label>الهاتف</label><input id=sp value="${esc(D.company.phone)}"></div><div class=field><label>البريد الإلكتروني</label><input id=se value="${esc(D.company.email)}"></div><div class=field><label>العنوان</label><input id=sa value="${esc(D.company.address)}"></div><div class=field><label>صورة الشركة / الشعار</label><input id=slogo type=file accept="image/*" onchange="previewLogo(event)"></div><div class="field full"><div id="logoPreview" style="margin-top:5px">${D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-width:160px;max-height:90px;border:1px solid var(--border);border-radius:10px;padding:6px">`:"<span class=muted>لم يتم اختيار صورة</span>"}</div></div><div class=field><label>العملة</label><input id=sc value="${esc(D.settings.currency)}"></div><div class=field><label>الضريبة %</label><input id=st type=number value="${D.settings.tax}"></div><div class=field><label>اللغة</label><select id=sl><option value=ar ${D.settings.lang=="ar"?"selected":""}>العربية — العربية</option><option value=en ${D.settings.lang=="en"?"selected":""}>English — الإنجليزية</option><option value=fr ${D.settings.lang=="fr"?"selected":""}>Français — الفرنسية</option><option value=fa ${D.settings.lang=="fa"?"selected":""}>فارسی — الفارسية</option><option value=zh ${D.settings.lang=="zh"?"selected":""}>中文 — الصينية</option><option value=hi ${D.settings.lang=="hi"?"selected":""}>हिन्दी — الهندية</option></select></div><div class=field><label>لون النظام</label><input id=co type=color value="${D.settings.color}"></div></div><br><button class="btn p">حفظ</button></form></div><div class=card><h3>💾 النسخ الاحتياطي</h3><button class="btn p" onclick=backup()>تصدير البيانات</button><label class="btn o">استيراد<input type=file accept=.json onchange=restore(event) hidden></label><hr><button class="btn d" onclick=resetAll()>حذف All Data</button></div></div>`}
 function previewLogo(e){let f=e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){alert("اختر صورة فقط");return}let r=new FileReader();r.onload=()=>{document.getElementById("logoPreview").innerHTML=`<img src="${r.result}" alt="Company Logo" style="max-width:160px;max-height:90px;border:1px solid var(--border);border-radius:10px;padding:6px">`};r.readAsDataURL(f)}
 function saveSet(e){e.preventDefault();let finish=logo=>{D.company={name:sn.value,phone:sp.value,email:se.value,address:sa.value,logo:logo||D.company.logo||""};D.settings={...D.settings,currency:sc.value,tax:+st.value||0,lang:sl.value,color:co.value};save();draw()};let f=slogo.files[0];if(f){let r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(f)}else finish(D.company.logo||"")}
-function del(k,i){if(confirm("هل أنت متأكد من رغبتك في الحذف؟")){D[k]=D[k].filter(x=>x.id!=i);save();draw()}}function openM(){modal.classList.add("show");translatePage()}function closeM(){modal.classList.remove("show")}
+function del(k,i){if(confirm("هل أنت متأكد من رغبتك في الحذف؟")){if(k==="invoices"){let inv=D.invoices.find(x=>String(x.id)===String(i));(inv?.stockItems||[]).forEach(a=>{let p=D.products.find(x=>x.id==a.productId);if(p){p.stock+=+a.qty||0;stockMove(p,"إلغاء بيع",a.qty,"حذف الفاتورة "+(inv.no||""));}});}D[k]=D[k].filter(x=>String(x.id)!==String(i));save();draw()}}function openM(){modal.classList.add("show");translatePage()}function closeM(){modal.classList.remove("show")}
 function backup(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="نسخة-احتياطية-الشركة.json";a.click()}
 function restore(e){let r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();draw()}catch(x){alert("ملف غير صالح")}};r.readAsText(e.target.files[0])}
 function resetAll(){if(confirm("حذف all data?")){localStorage.removeItem("pm");D=structuredClone(def);draw()}}
@@ -313,8 +375,8 @@ let installmentHtml="";
 if(x.installment){
 installmentHtml=`<h3>جدول الأقساط</h3>
 <p>الدفعة المقدمة: ${money(x.downPayment)} — المتبقي: ${money(x.remaining)}</p>
-<table class=table><tr><th>القسط</th><th>تاريخ الاستحقاق</th><th>المبلغ</th><th>الحالة</th></tr>
-${x.installments.map(a=>`<tr><td>${a.number}</td><td>${a.dueDate}</td><td>${money(a.amount)}</td><td>${a.paid?"مدفوع":"غير مدفوع"}</td></tr>`).join("")}
+<table class=table><tr><th>القسط</th><th>تاريخ الاستحقاق</th><th>المبلغ</th><th>الحالة</th><th class="no-print">الإجراء</th></tr>
+${x.installments.map(a=>`<tr><td>${a.number}</td><td>${a.dueDate}</td><td>${money(a.amount)}</td><td><span class="badge ${a.paid?"paid":"unpaid"}">${a.paid?"مدفوع":"غير مدفوع"}</span></td><td class="no-print">${a.paid?`<button class="btn d" onclick="undoInstallment('${x.id}',${a.number})">إلغاء السداد</button>`:`<button class="btn ok" onclick="payInstallment('${x.id}',${a.number})">تسجيل السداد</button>`}</td></tr>`).join("")}
 </table>`;
 }
 
@@ -328,27 +390,42 @@ ${D.company.logo?`<img src="${D.company.logo}" alt="Company Logo" style="max-wid
 <h3>الإجمالي قبل الضريبة: ${money(x.subtotal ?? x.total-(x.tax||0))}</h3>
 <h3>الضريبة: ${money(x.tax||0)}</h3>
 <h2>الإجمالي: ${money(x.total)}</h2>
-<p>طريقة الدفع: ${esc(x.paymentMethod||"")}</p>
+<p>طريقة الدفع: ${esc(x.paymentMethod||"")}<br>طريقة الاستلام: ${esc(x.deliveryMethod||"")}</p>
 ${installmentHtml}
 ${x.payments?.length?`<h3>سجل السداد</h3><table class=table><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>الحالة</th></tr>${x.payments.map(p=>`<tr><td>${p.date}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${p.canceled?"ملغي":"فعال"}</td></tr>`).join("")}</table><p>إجمالي المسدد: ${money(invoicePaid(x))} — المتبقي: ${money(Math.max(0,x.total-invoicePaid(x)))}</p>`:""}
 </div><br><button id="invoicePrintBtn" class="btn p" onclick=print() autofocus>طباعة</button>`;
 openM();
 }
-// Help center and multilingual website translation (Google Translate requires internet access)
-const languageCodes=`af sq am ar hy az eu be bn bs bg my ca ceb zh zh-CN zh-TW co hr cs da nl en eo et tl fi fr fy gl ka de el gu ht ha haw he hi hmn hu is ig id ga it ja jw kn kk km rw ko ku ky lo la lv lt lb mk mg ms ml mt mi mr mn ne no ny or ps fa pl pt pa ro ru sm gd sr st sn sd si sk sl so es su sw sv tg ta te th tr uk ur uz vi cy xh yi yo zu ab ace ach ada ady agq ak aln alt an ang arc arn arp as ast av awa ay bal ban bar ba bh bho bi br bra bug bue bzh ch chm cho chr chy ckb cv dz ee efi eml enm esu ext fan fat fj fo fon frp fur gaa gag gan gcr gil glk gn gom gor got grc gsw gv hak hil ho hsb hsn hu hup ia iba ido igb ik ilo inh io iu jbo jpr jrb kaa kab kac kam kbd kcg kfo kg ki kj kk kl kln kok kr krc kri krl ks ksh ku kum kv kw lad lah lam lb lez lfn lg li lij lkt lmo ln lo lrc lt lu lua lui lun luo lus luy lv mai mak man mdf men mfe mg mhk mi min mk ml mn mnc mni moh mos mr ms mt mua mul mus mwl my mzn na nah nap naq nb nd nds ne new ng nia niu nl nn nnh no nog non nqo nr nso nv nw ny nyn oc oj om or os osa ota pa pag pal pam pap pau pcd pdc pdt peo pfl pi pl pms pnt pon prg pro ps pt qu quc rm rn ro roa ru rup rw sa sah sat sc scn sco sd se sei sel sga sgn sh sn so sq sr ss st su sv sw syc syr szl ta tcy te tem teo tet tg th ti tig tk tl tlh tn to tpi tr ts tt tum tw tyv udm ug uk umb ur uz vai ve vec vep vi vls vo vot wa war was wo wuu xal xh xmf yao yap ybb yi yo yue za zgh zh zho zu`.split(/\s+/);
-function languageOptions(){const dn=new Intl.DisplayNames(['en'],{type:'language'});return [...new Set(languageCodes)].map(c=>({code:c,name:dn.of(c)||c})).sort((a,b)=>a.name.localeCompare(b.name));}
-function googleTranslateElementInit(){try{new google.translate.TranslateElement({pageLanguage:'ar',autoDisplay:false},'google_translate_element');}catch(e){}}
-function loadGoogleTranslate(){if(window.google?.translate?.TranslateElement)return; if(document.getElementById('google-translate-script'))return;let sc=document.createElement('script');sc.id='google-translate-script';sc.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';sc.onerror=()=>{let el=document.getElementById('translateStatus');if(el)el.textContent='تعذر تحميل خدمة الترجمة. تحقق من اتصال الإنترنت أو استخدم قائمة اللغة داخل الإعدادات.'};document.head.appendChild(sc);}
-function applyGoogleLanguage(code){let combo=document.querySelector('.goog-te-combo');if(combo){combo.value=code;combo.dispatchEvent(new Event('change'));}else{let status=document.getElementById('translateStatus');if(status)status.textContent='خدمة الترجمة تُحمّل الآن. بعد ظهور قائمة Google Translate، اختر اللغة منها أو أعد اختيارها هنا.';}}
-function helpCenter(){let langs=languageOptions();content.innerHTML=`<section class="card"><h2>🧭 مركز المساعدة — دليل استخدام الموقع</h2><p>هذا المركز يشرح أقسام نظام إدارة الشركة، ويوفر اختيارًا واسعًا للغات لترجمة واجهة الموقع. استخدم زر القسم من القائمة الجانبية للوصول إليه.</p><h3>شرح أقسام الموقع</h3><div class="help-grid"><article><h4>📊 لوحة التحكم</h4><p>ملخص سريع لحركة العمل، والإحصاءات والإجراءات المختصرة المتاحة.</p></article><article><h4>🧾 الفواتير</h4><p>إنشاء الفواتير وتعديلها، إضافة المنتجات والخدمات والكميات والأسعار والضريبة، وتحديد الدفع الكامل أو التقسيط، ثم حفظ الفاتورة أو طباعتها. يمكن تسجيل دفعات وإلغاء دفعة مسجلة من جدول الفواتير.</p></article><article><h4>👷 الموظفون</h4><p>إضافة بيانات الموظفين مثل الاسم والوظيفة والهاتف والراتب وأيام الحضور والملاحظات، مع إمكانية التعديل والحذف.</p></article><article><h4>👥 العملاء</h4><p>حفظ بيانات العملاء الأساسية كالأسماء وأرقام الهاتف والبريد والعنوان، والرجوع إليها لتحديثها.</p></article><article><h4>💸 المصروفات</h4><p>تسجيل المصروفات مع الوصف والفئة والتاريخ والقيمة، ومراجعتها أو تعديلها.</p></article><article><h4>📈 التقارير</h4><p>عرض ملخصات وتقارير عن المبيعات والمبالغ المحصلة والمصروفات وصافي الربح، مع خيارات الطباعة حسب الشاشة المتاحة.</p></article><article><h4>⚙️ الإعدادات</h4><p>تخصيص اسم الشركة وبيانات الاتصال والشعار والعملة والضريبة ولون النظام واللغة، وكذلك تصدير نسخة احتياطية أو استيراد ملف بيانات.</p></article><article><h4>📦 المخزون والمنتجات</h4><p>إدارة المنتجات ورموز SKU وأسعار الشراء والبيع وكميات المخزون وحد التنبيه، وتسجيل التوريدات وحركات المخزون والبحث عن المنتجات.</p></article><article><h4>🏢 إدارة الفروع</h4><p>إضافة الفروع وتعديل بياناتها ومراجعة المنتجات المرتبطة بها، مع إمكانية تنفيذ تحويلات مخزون أساسية بين الفروع.</p></article></div><h3>خطوات بداية الاستخدام</h3><ol><li>افتح الإعدادات واكتب بيانات الشركة وحدد العملة والضريبة واللون واللغة.</li><li>أضف العملاء والموظفين والفروع والمنتجات التي تحتاجها.</li><li>سجّل المخزون الافتتاحي للمنتجات وتابع حد التنبيه للكميات المنخفضة.</li><li>أنشئ الفواتير وسجّل الدفعات والمصروفات، ثم راجع التقارير.</li><li>صدّر نسخة احتياطية من بياناتك بشكل دوري واحفظها في مكان آمن.</li></ol><div class="notice"><b>تنبيه مهم:</b> النسخة الحالية تعمل داخل المتصفح وتخزن البيانات محليًا في LocalStorage. البيانات لا تتزامن تلقائيًا بين أجهزة أو مستخدمين، ولا تحتوي على تسجيل دخول أو قاعدة بيانات مشتركة أو صلاحيات آمنة. لا تستخدمها لحفظ بيانات حساسة على أنها نظام إنتاج متعدد المستخدمين.</div></section><section class="card"><h2>🌐 ترجمة الموقع إلى أكثر من 200 لغة</h2><p>اللغات الست الموجودة في إعدادات النظام (العربية، الإنجليزية، الفرنسية، الفارسية، الصينية، والهندية) ما زالت متاحة. ويمكن استخدام خدمة Google Translate لاختيار لغات إضافية كثيرة؛ تحتاج الخدمة إلى اتصال بالإنترنت، وقد تختلف الترجمة الآلية في دقتها.</p><label for="wideLanguage"><b>اختر لغة من القائمة الموسعة (${langs.length} خيارًا لغويًا)</b></label><select id="wideLanguage" style="width:100%;max-width:520px;padding:12px;margin:10px 0" onchange="applyGoogleLanguage(this.value)"><option value="">-- اختر اللغة --</option>${langs.map(x=>`<option value="${esc(x.code)}">${esc(x.name)} (${esc(x.code)})</option>`).join('')}</select><div id="google_translate_element" style="margin:12px 0"></div><p id="translateStatus" class="muted">اضغط على القائمة أو استخدم أداة Google Translate الظاهرة لترجمة الصفحة. يلزم اتصال بالإنترنت.</p><button class="btn p" onclick="loadGoogleTranslate()">تحميل أداة الترجمة</button></section>`;loadGoogleTranslate();}
 
+const helpTopics=[
+ {id:"start",title:"قبل أن تبدأ",items:[["تهيئة النظام","افتح الإعدادات، واكتب اسم الشركة والعملة ونسبة الضريبة، ثم اضغط حفظ. أضف العملاء المتكررين، وأنشئ أول فاتورة، وسجّل المصروفات، ثم صدّر نسخة احتياطية."],["حفظ البيانات","تُحفظ البيانات في متصفح هذا الجهاز فقط. صدّر نسخة احتياطية قبل تغيير الجهاز أو مسح بيانات المتصفح."]]},
+ {id:"dash",title:"لوحة التحكم",items:[["بطاقات الملخص","تعرض عدد الفواتير وإجمالي المبيعات وعدد الموظفين وإجمالي المصروفات."],["الإجراءات السريعة","استخدم إنشاء فاتورة أو إضافة موظف لفتح النموذج مباشرة."],["صافي الربح التقديري","يُحسب بطرح المصروفات من إجمالي المبيعات، وقد يشمل فواتير لم تُحصّل بالكامل."]]},
+ {id:"invoices",title:"الفواتير",items:[["إنشاء فاتورة","اضغط فاتورة جديدة، أدخل بيانات العميل والتاريخ وطريقة الاستلام، ثم أضف المنتجات والكميات والأسعار والضريبة وطريقة الدفع."],["العملاء المحفوظون","عند اختيار اسم عميل محفوظ في قائمة الاقتراحات، يُملأ الهاتف والعنوان تلقائيًا."],["الأقساط","اختر تقسيطًا، ثم أدخل عدد الأقساط والدفعة المقدمة والفترة بالأيام. راجع الملخص قبل الحفظ."],["التعديل والحذف","استخدم تعديل لتغيير البيانات والحالة. الحذف نهائي بعد التأكيد."],["الطباعة","اضغط طباعة بجوار الفاتورة، ثم طباعة داخل المعاينة، واختر الطابعة أو حفظ بصيغة PDF."]]},
+ {id:"payments",title:"الطباعة والأقساط",items:[["تسجيل سداد قسط","افتح الفاتورة المطبوعة، ثم اضغط تسجيل السداد بجوار القسط المطلوب. تتحدث حالة الفاتورة تلقائيًا."],["إلغاء سداد قسط","اضغط إلغاء السداد بجوار القسط المدفوع لتحديث الرصيد."],["مواعيد الأقساط","تُحسب تواريخ الاستحقاق من تاريخ الفاتورة وفق الفترة المحددة بين الأقساط."]]},
+ {id:"employees",title:"الموظفون",items:[["إضافة موظف","أدخل الاسم والوظيفة والهاتف والراتب وأيام الحضور والملاحظات، ثم اضغط حفظ."],["التعديل والحذف","استخدم تعديل لتحديث بيانات الموظف، أو حذف بعد تأكيد العملية. الراتب لا يُسجل مصروفًا تلقائيًا."]]},
+ {id:"clients",title:"العملاء",items:[["إضافة عميل","أدخل الاسم والهاتف والبريد الإلكتروني والعنوان ثم اضغط حفظ."],["استخدام بيانات العميل","عند كتابة اسم عميل محفوظ في نموذج الفاتورة، تُستكمل بيانات الهاتف والعنوان تلقائيًا."]]},
+ {id:"expenses",title:"المصروفات",items:[["إضافة مصروف","أدخل الوصف والفئة والتاريخ والمبلغ ثم اضغط حفظ."],["التعديل والحذف","استخدم تعديل لتغيير البيانات أو حذف بعد التأكيد."]]},
+ {id:"reports",title:"التقارير",items:[["قراءة الإجماليات","تعرض التقارير المبيعات والمبالغ المحصلة والمصروفات والصافي."],["طباعة التقرير","اضغط طباعة التقرير ثم اختر الطابعة أو حفظ بصيغة PDF."]]},
+ {id:"settings",title:"الإعدادات",items:[["بيانات الشركة","حدّث اسم الشركة والهاتف والبريد والعنوان والشعار، ثم اضغط حفظ."],["العملة والضريبة واللغة واللون","غيّر الخيارات المطلوبة ثم احفظ. تغيير العملة لا يحوّل القيم السابقة."],["النسخ الاحتياطي","استخدم تصدير البيانات لتنزيل ملف JSON، واستيراد لاستعادة نسخة محفوظة. حذف كل البيانات لا يمكن التراجع عنه."]]},
+ {id:"inventory",title:"المخزون والمنتجات",items:[["إدارة المنتجات","أضف المنتج وكوده وأسعاره ورصيده وحد التنبيه والفرع. يمكنك البحث بالاسم أو الكود."],["حركة المخزون","استخدم توريد لتسجيل كمية واردة، وتابع الحركات في سجل حركة المخزون."]]},
+ {id:"branches",title:"إدارة الفروع",items:[["إضافة فرع","أضف اسم الفرع وعنوانه وهاتفه ثم احفظ."],["تحويل المخزون","انقل كمية من منتج في فرع إلى فرع آخر مع تسجيل حركة الصادر والوارد."]]},
+ {id:"notes",title:"وظائف وملاحظات",items:[["التخزين المحلي","المشروع يعمل دون خادم؛ البيانات محلية على المتصفح ولا تتم مزامنتها تلقائيًا بين الأجهزة."],["البحث","يمكن استخدام مربع البحث في المخزون. وللبحث داخل الجداول الأخرى استخدم Ctrl + F في المتصفح."]]}
+];
+function helpCenter(){
+ content.innerHTML=`<div class="help-hero"><h2>مركز المساعدة ودليل الاستخدام</h2><p>ابحث عن العملية التي تريد تنفيذها، أو افتح القسم لقراءة الخطوات.</p></div>
+ <input class="help-search" id="helpSearch" placeholder="ابحث بكلمة مثل: أقساط، فاتورة، موظف..." oninput="filterHelp()">
+ <div class="help-grid" id="helpGrid">${helpTopics.map(t=>`<section class="help-topic" data-help="${t.title} ${t.items.map(i=>i.join(" ")).join(" ")}"><h3>${t.title}</h3>${t.items.map((it,i)=>`<details><summary>${it[0]}</summary><p>${it[1]}</p></details>`).join("")}<button class="btn o" onclick="goHelpSection('${t.id}')">فتح القسم ←</button></section>`).join("")}</div>`;
+}
+function filterHelp(){let q=(document.getElementById("helpSearch")?.value||"").trim().toLowerCase();document.querySelectorAll(".help-topic").forEach(el=>el.style.display=el.dataset.help.toLowerCase().includes(q)?"block":"none");}
+function goHelpSection(id){let routes={dash:"dash",invoices:"inv",payments:"inv",employees:"emp",clients:"cli",expenses:"exp",reports:"rep",settings:"set",inventory:"prd",branches:"brn",notes:"help",start:"dash"};go(routes[id]||"help");}
+function openHelpTopic(id){go("help");setTimeout(()=>{let topic=helpTopics.find(t=>t.id===id);if(!topic)return;let q=document.getElementById("helpSearch");if(q){q.value=topic.title;filterHelp();}document.querySelectorAll(".help-topic details").forEach(d=>d.open=true);},0);}
 document.addEventListener("keydown",e=>{
 if(e.key==="F1"){
 const form=document.querySelector("#modal.show form[onsubmit*=addفاتورة]");
 if(form){e.preventDefault();window.invoiceF1Print=true;form.requestSubmit();}
 }
 });
-modal.onclick=e=>{if(e.target===modal)closeM()};draw();
+modal.onclick=e=>{if(e.target===modal)closeM()};draw();window.addEventListener("resize",translatePage);
 
 // Inventory and branch module added to the original application
 function productsPage(){
