@@ -44,3 +44,18 @@ as though it were a secure multi-user system.
 The original application UI and core client-side code have been preserved.
 No domain, hosting account, or backend credentials were provided, so this
 package is prepared for upload but is not itself published on the internet.
+
+ENHANCEMENTS IN THIS BUILD
+--------------------------
+- Product catalog with SKU, description, cost/selling price, stock and low-stock threshold.
+- Stock receipt, basic stock movement log, branch records and stock transfer flow.
+- Product lookup/search and low-stock indication.
+- Existing invoice/employee/customer/expense/settings screens remain in place.
+
+IMPORTANT LIMITATION
+-------------------
+This ZIP remains a static browser application using localStorage. It does NOT
+implement secure server authentication, roles, central SQL database, real
+multi-device synchronization, or server-side backup. Branch records and stock
+are stored in the same browser data store. These production capabilities need
+a backend service and database; they cannot be made secure by client-side JS.
