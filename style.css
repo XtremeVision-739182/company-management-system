@@ -1,7 +1,7 @@
 
-/* =====================================
-   RESTORE ORIGINAL DARK NAVY THEME
-   ===================================== */
+/* =================================
+   FULL NAVY COMPANY MANAGEMENT THEME
+   ================================= */
 
 :root {
     --bg: #0f1729 !important;
@@ -9,59 +9,56 @@
     --primary: #0f1729 !important;
     --card: #ffffff !important;
     --surface: #ffffff !important;
-    --text: #172033 !important;
-    --muted: #64748b !important;
-    --border: #e2e8f0 !important;
+    --text: #ffffff !important;
+    --muted: #cbd5e1 !important;
+    --border: #26344f !important;
 }
 
-/* Main page background */
+/* كل خلفيات الموقع كحلي */
 html,
-body {
-    background: #0f1729 !important;
-    background-color: #0f1729 !important;
-    min-height: 100%;
-}
-
-/* Main application */
+body,
 #app,
 .app,
 .main,
 .main-content,
 .content,
+.workspace,
 .page,
 .page-content,
-.workspace {
+.dashboard {
     background: #0f1729 !important;
-    background-color: #0f1729 !important;
+    color: #ffffff !important;
 }
 
-/* Sidebar */
+/* القائمة الجانبية */
 .side,
 .sidebar,
 nav {
     background: #0f1729 !important;
-    background-color: #0f1729 !important;
+    color: #ffffff !important;
+    border-color: #26344f !important;
 }
 
-/* Keep cards white */
+/* البطاقات باللون الأبيض فقط */
 .card,
 .stat-card,
 .panel,
+.form-card,
 .modal,
-.form-card {
+.dashboard-card {
     background: #ffffff !important;
     color: #172033 !important;
+    border-radius: 12px;
 }
 
-/* Tables */
-table,
-.table-container {
+/* الجداول */
+table {
     background: #ffffff !important;
     color: #172033 !important;
 }
 
 table th {
-    background: #f1f5f9 !important;
+    background: #e9eef5 !important;
     color: #172033 !important;
 }
 
@@ -70,7 +67,24 @@ table td {
     color: #172033 !important;
 }
 
-/* Inputs */
+/* العناوين والنصوص خارج البطاقات */
+.main h1,
+.main h2,
+.main h3,
+.page-title,
+.section-title {
+    color: #ffffff !important;
+}
+
+/* الأزرار */
+button,
+.btn.p {
+    background: #ffffff !important;
+    color: #0f1729 !important;
+    border-radius: 8px;
+}
+
+/* حقول الإدخال */
 input,
 select,
 textarea {
@@ -78,31 +92,33 @@ textarea {
     color: #172033 !important;
 }
 
-/* Buttons */
-.btn.p,
-button.primary {
-    background: #0f1729 !important;
+/* عنوان نظام إدارة الشركات */
+.brand,
+.logo-area,
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     color: #ffffff !important;
 }
 
-/* Page titles */
-h1,
-h2,
-h3 {
-    color: inherit;
+/* صورة الشعار */
+.brand img,
+.logo-area img,
+.app-brand img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
 }
 
-/* Preserve readable text */
-.sidebar,
-.side {
-    color: #ffffff !important;
+/* النصوص داخل القائمة */
+.sidebar *,
+.side * {
+    color: #ffffff;
 }
 
-/* Remove light background overrides */
-body,
-#app,
-.main,
-.main-content,
-.content {
-    background-image: none !important;
+/* خلفية النوافذ */
+.modal-content {
+    background: #ffffff !important;
+    color: #172033 !important;
 }
