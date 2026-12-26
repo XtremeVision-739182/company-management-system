@@ -38,7 +38,7 @@ body{background:#101729}
  .box{padding:16px}
 }
 /* واجهة فاتحة مع عنوان رئيسي واحد وقائمة جانبية قابلة للطي */
-:root{--bg:#f4f6fb;--card:#fff;--text:#172033;--muted:#64748b;--border:#e2e8f0;--nav:#0f1729}
+:root{--bg:#0f1729;--card:#fff;--text:#172033;--muted:#64748b;--border:#e2e8f0;--nav:#0f1729}
 html,body{min-height:100%;background:#f4f6fb;color:#172033}
 .side{width:68px;padding:14px 9px;background:#0f1729;overflow-x:hidden;overflow-y:auto;transition:width .22s ease;z-index:10;box-shadow:4px 0 20px #0f17291a}
 .side:hover,.side:focus-within{width:258px;padding:16px}
