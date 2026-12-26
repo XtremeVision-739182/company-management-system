@@ -68,3 +68,23 @@ html,body{min-height:100%;background:#f4f6fb;color:#172033}
  .modal .box{width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;padding:0!important}
  @page{margin:15mm 12mm}
 }
+
+:root {
+  --bg: #0f1729;
+  --card: #ffffff;
+  --text: #172033;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+
+body {
+  background-color: #0f1729 !important;
+}
+
+.main {
+  background-color: #0f1729 !important;
+}
+
+.side {
+  background-color: #0f172a !important;
+}
