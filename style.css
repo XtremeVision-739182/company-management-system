@@ -66,5 +66,5 @@ html,body{min-height:100%;background:#f4f6fb;color:#172033}
  .main{margin:0!important;width:100%!important;padding:0!important}
  .modal.show{display:block!important;position:static!important;background:transparent!important;padding:0!important;backdrop-filter:none!important}
  .modal .box{width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;padding:0!important}
- @page{margin:15mm 12mm}
+ @page{margin:297mm 210mm}
 }
